@@ -5,6 +5,8 @@ from pathlib import Path
 
 from pydantic import BaseModel, Field
 
+from agents.shared import load_project_env
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -12,35 +14,30 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 class AnalysisAgentSettings(BaseModel):
     project_root: Path = PROJECT_ROOT
     domain_config_path: Path = PROJECT_ROOT / "domains.yaml"
+    analysis_policy_path: Path = PROJECT_ROOT / "analysis_rules.yaml"
     default_domain_key: str = "ai_school"
-    openai_model: str = Field(default="gpt-4.1")
-    temperature: float = Field(default=0.0, ge=0.0, le=1.0)
     checkpoint_path: Path = PROJECT_ROOT / ".langgraph" / "analysis_agent.sqlite"
-    support_checkpoint_path: Path = PROJECT_ROOT / ".langgraph" / "support_agent.sqlite"
-    analysis_results_path: Path = PROJECT_ROOT / ".langgraph" / "analysis_results.sqlite"
-    max_history_messages: int = Field(default=30, ge=1, le=200)
-    data_search_limit: int = Field(default=5, ge=1, le=20)
-    knowledge_search_limit: int = Field(default=2, ge=1, le=5)
+    data_search_limit: int = Field(default=3, ge=1, le=20)
+    knowledge_search_limit: int = Field(default=1, ge=1, le=5)
+    llm_classification_enabled: bool = False
+    openai_model: str = Field(default="gpt-4.1-mini")
+    temperature: float = Field(default=0.0, ge=0.0, le=1.0)
 
     @classmethod
     def from_env(cls) -> "AnalysisAgentSettings":
+        load_project_env(PROJECT_ROOT)
         checkpoint = os.getenv("ANALYSIS_AGENT_CHECKPOINTER")
-        support_checkpoint = os.getenv("SUPPORT_AGENT_CHECKPOINTER")
         domain_config = os.getenv("ANALYSIS_AGENT_DOMAIN_CONFIG")
+        policy_path = os.getenv("ANALYSIS_AGENT_RULES_CONFIG")
+        classification_enabled = os.getenv("ANALYSIS_AGENT_LLM_CLASSIFICATION_ENABLED", "1")
         return cls(
             domain_config_path=Path(domain_config) if domain_config else PROJECT_ROOT / "domains.yaml",
-            openai_model=os.getenv("ANALYSIS_AGENT_MODEL", "gpt-4.1"),
-            temperature=float(os.getenv("ANALYSIS_AGENT_TEMPERATURE", "0.0")),
+            analysis_policy_path=Path(policy_path) if policy_path else PROJECT_ROOT / "analysis_rules.yaml",
             checkpoint_path=Path(checkpoint) if checkpoint else PROJECT_ROOT / ".langgraph" / "analysis_agent.sqlite",
-            support_checkpoint_path=Path(support_checkpoint)
-            if support_checkpoint
-            else PROJECT_ROOT / ".langgraph" / "support_agent.sqlite",
-            analysis_results_path=Path(os.getenv("ANALYSIS_RESULTS_DB", PROJECT_ROOT / ".langgraph" / "analysis_results.sqlite")),
-            data_search_limit=int(os.getenv("ANALYSIS_DATA_SEARCH_LIMIT", "5")),
-            knowledge_search_limit=int(os.getenv("ANALYSIS_KNOWLEDGE_SEARCH_LIMIT", "2")),
+            llm_classification_enabled=classification_enabled.lower() not in {"0", "false", "no"},
+            openai_model=os.getenv("ANALYSIS_AGENT_MODEL", "gpt-4.1-mini"),
+            temperature=float(os.getenv("ANALYSIS_AGENT_TEMPERATURE", "0.0")),
         )
 
     def ensure_runtime_dirs(self) -> None:
         self.checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
-        self.support_checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
-        self.analysis_results_path.parent.mkdir(parents=True, exist_ok=True)

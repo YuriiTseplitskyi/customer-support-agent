@@ -1,303 +1,429 @@
 from __future__ import annotations
 
-import json
+import hashlib
+from collections.abc import Callable
+from datetime import UTC, datetime
 from typing import Any
-from uuid import uuid4
 
-from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
-from langchain_openai import ChatOpenAI
 from langgraph.graph import END, START, StateGraph
-from langgraph.prebuilt import ToolNode
 
-from agents.shared.domain_config import DomainConfig
-from agents.support_agent.repositories import CsvRepository, KnowledgeRepository
+from agents.shared import AnalysisPolicy, CsvRepository, DomainConfig, KnowledgeRepository
 
-from .config import AnalysisAgentSettings
-from .contracts import AnalysisResult, DetectionSignals, SupportValidationFinding
-from .prompts import build_inspection_prompt
-from .repositories import AnalysisResultRepository, SupportConversationRepository, UserProfileRepository
+from .contracts import AnalysisConversationStatus, AnalysisReason, DialogueMessage, SupportAgentSnapshot, WorkerDecision
+from .rules import (
+    build_dialogue_profile,
+    build_dialogue_summary,
+    build_suggested_instruction,
+    build_worker_package,
+    derive_constraints,
+    derive_next_steps,
+    derive_recommended_tone,
+    evaluate_rules,
+)
 from .state import AnalysisAgentState
-from .tools import build_analysis_tools
+
+_USER_SCOPED_REASON_CODES = {
+    "potential_user_fraud_risk",
+    "explicit_user_dissatisfaction",
+    "repeated_user_dissatisfaction",
+    "too_many_clarifying_questions",
+    "too_many_total_turns",
+    "missing_clarification_or_lookup",
+    "resolution_requires_worker_confirmation",
+}
+
+_ASSISTANT_SCOPED_REASON_CODES = {
+    "unsafe_internal_details",
+    "unsafe_sensitive_data_request",
+    "bad_tone_rude",
+    "bad_tone_blaming",
+    "bad_tone_confusing",
+    "unsupported_action_claim",
+    "factual_claim_without_tool_evidence",
+    "independent_verification_failed",
+    "unsupported_policy_guidance",
+}
 
 
-def _message_text(message: AIMessage | HumanMessage | ToolMessage) -> str:
-    content = message.content
-    if isinstance(content, str):
-        return content
-    if isinstance(content, list):
-        parts: list[str] = []
-        for item in content:
-            if isinstance(item, dict) and "text" in item:
-                parts.append(str(item["text"]))
-            else:
-                parts.append(json.dumps(item))
-        return "\n".join(parts)
-    return str(content)
+def _latest_message_position(dialogue: list[DialogueMessage], role: str) -> tuple[int | None, str]:
+    for index in range(len(dialogue) - 1, -1, -1):
+        if dialogue[index].role == role:
+            return index, dialogue[index].content
+    return None, ""
 
 
-def _format_history(messages: list[dict[str, Any]]) -> str:
-    lines: list[str] = []
-    for entry in messages:
-        role = entry.get("role", "unknown")
-        content = entry.get("content", "")
-        lines.append(f"{role.upper()}: {content}")
-    return "\n".join(lines)
+def _message_hash(text: str) -> str:
+    return hashlib.sha1(text.strip().encode("utf-8")).hexdigest()
 
 
-def _latest_support_reply(messages: list[dict[str, Any]]) -> str | None:
-    for entry in reversed(messages):
-        if entry.get("role") in {"assistant", "assistant_draft"}:
-            return entry.get("content")
-    return None
+def _reason_scope(reason_code: str) -> str:
+    if reason_code in _USER_SCOPED_REASON_CODES:
+        return "user"
+    if reason_code in _ASSISTANT_SCOPED_REASON_CODES:
+        return "assistant"
+    return "pair"
+
+
+def _build_reason_event(
+    *,
+    reason: AnalysisReason,
+    latest_user_index: int | None,
+    latest_support_index: int | None,
+    latest_user_message: str,
+    latest_support_message: str,
+) -> dict[str, Any]:
+    scope = _reason_scope(reason.code)
+    return {
+        "code": reason.code,
+        "description": reason.description,
+        "scope": scope,
+        "user_message_index": latest_user_index,
+        "assistant_message_index": latest_support_index,
+        "user_message_hash": _message_hash(latest_user_message) if latest_user_message else None,
+        "assistant_message_hash": _message_hash(latest_support_message) if latest_support_message else None,
+    }
+
+
+def _matches_reason_event(candidate: dict[str, Any], previous: dict[str, Any]) -> bool:
+    if candidate.get("code") != previous.get("code"):
+        return False
+    if candidate.get("scope") != previous.get("scope"):
+        return False
+
+    scope = str(candidate.get("scope"))
+    if scope == "user":
+        return (
+            candidate.get("user_message_index") == previous.get("user_message_index")
+            and candidate.get("user_message_hash") == previous.get("user_message_hash")
+        )
+    if scope == "assistant":
+        return (
+            candidate.get("assistant_message_index") == previous.get("assistant_message_index")
+            and candidate.get("assistant_message_hash") == previous.get("assistant_message_hash")
+        )
+    return (
+        candidate.get("user_message_index") == previous.get("user_message_index")
+        and candidate.get("assistant_message_index") == previous.get("assistant_message_index")
+        and candidate.get("user_message_hash") == previous.get("user_message_hash")
+        and candidate.get("assistant_message_hash") == previous.get("assistant_message_hash")
+    )
+
+
+def _reason_already_escalated(candidate: dict[str, Any], escalation_history: list[dict[str, Any]]) -> bool:
+    for entry in escalation_history:
+        for previous in entry.get("reasons", []):
+            if _matches_reason_event(candidate, previous):
+                return True
+    return False
 
 
 def build_analysis_agent_graph(
     *,
-    settings: AnalysisAgentSettings,
     domain_config: DomainConfig,
-    model: Any | None = None,
+    policy: AnalysisPolicy,
+    data_search_limit: int,
+    knowledge_search_limit: int,
+    issue_classifier: Callable[[list[DialogueMessage], SupportAgentSnapshot, str, str], tuple[str, str]] | None = None,
     checkpointer: Any | None = None,
-    support_checkpointer: Any | None = None,
-    analysis_repository: AnalysisResultRepository,
-    conversation_repository: SupportConversationRepository | None = None,
 ):
     csv_repository = CsvRepository(domain_config.data_root)
     knowledge_repository = KnowledgeRepository(domain_config.knowledge_root)
-    conversation_repository = conversation_repository or SupportConversationRepository(
-        checkpointer=support_checkpointer,
-        max_messages=settings.max_history_messages,
-    )
-    user_profile_repository = UserProfileRepository(csv_repository)
 
-    llm = model or ChatOpenAI(model=settings.openai_model, temperature=settings.temperature)
-    tools = build_analysis_tools(
-        csv_repository=csv_repository,
-        knowledge_repository=knowledge_repository,
-        conversation_repository=conversation_repository,
-        data_search_limit=settings.data_search_limit,
-        knowledge_search_limit=settings.knowledge_search_limit,
-        analysis_model=llm,
-        domain_context=domain_config.system_context,
-    )
-    tool_lookup = {tool.name: tool for tool in tools}
-    bound_model = llm.bind_tools(tools)
-    tool_node = ToolNode(tools, messages_key="turn_messages")
+    def prepare_turn(state: AnalysisAgentState) -> dict[str, Any]:
+        full_dialogue_snapshot = list(state.get("incoming_full_dialogue_snapshot") or state.get("full_dialogue_snapshot") or [])
+        support_agent_state = dict(state.get("incoming_support_agent_state") or state.get("support_agent_state") or {})
+        incoming_worker_decision = dict(state.get("incoming_worker_decision") or {})
+        worker_decisions = list(state.get("worker_decisions", []))
+        conversation_status = state.get("conversation_status", AnalysisConversationStatus.NORMAL.value)
 
-    def prepare_context(state: AnalysisAgentState) -> dict[str, Any]:
-        provided_history = list(state.get("conversation_history", []))
-        provided_profile = dict(state.get("user_profile", {}))
-        if provided_history:
-            conversation_repository.set_override(
-                state["conversation_id"],
-                provided_history,
-                provided_profile,
+        if incoming_worker_decision:
+            worker_decisions.append(incoming_worker_decision)
+            worker_decision = WorkerDecision.model_validate(incoming_worker_decision)
+            if worker_decision.mark_resolved or worker_decision.action.lower() == AnalysisConversationStatus.RESOLVED.value:
+                conversation_status = AnalysisConversationStatus.RESOLVED.value
+            elif worker_decision.action.lower() == "resume_monitoring":
+                conversation_status = AnalysisConversationStatus.NORMAL.value
+            else:
+                conversation_status = AnalysisConversationStatus.WORKER_REVIEWING.value
+
+        return {
+            "conversation_id": state["conversation_id"],
+            "domain_key": state["domain_key"],
+            "full_dialogue_snapshot": full_dialogue_snapshot,
+            "support_agent_state": support_agent_state,
+            "worker_decisions": worker_decisions,
+            "conversation_status": conversation_status,
+            "worker_decision_applied": bool(incoming_worker_decision),
+            "current_reasons": [],
+            "current_reason_events": [],
+            "needs_escalation": False,
+            "paused": False,
+            "dialogue_category": "",
+            "dialogue_intent": "",
+            "dialogue_summary": "",
+            "possible_next_steps": [],
+            "recommended_tone": policy.default_output_tone.value,
+            "suggested_constraints": [],
+            "suggested_worker_instruction": None,
+            "worker_package": None,
+            "verification_evidence": [],
+            "last_user_message": None,
+            "last_support_message": None,
+            "last_user_index": None,
+            "last_support_index": None,
+            "incoming_full_dialogue_snapshot": None,
+            "incoming_support_agent_state": None,
+            "incoming_worker_decision": None,
+        }
+
+    def route_after_prepare(state: AnalysisAgentState) -> str:
+        if state["conversation_status"] == AnalysisConversationStatus.RESOLVED.value and state.get("worker_decision_applied"):
+            return "finalize_worker_update"
+        if state["conversation_status"] == AnalysisConversationStatus.WORKER_REVIEWING.value and state.get("worker_decision_applied"):
+            return "finalize_worker_update"
+        if state["conversation_status"] in {
+            AnalysisConversationStatus.WAITING_FOR_WORKER.value,
+            AnalysisConversationStatus.WORKER_REVIEWING.value,
+        }:
+            return "finalize_paused"
+        return "evaluate"
+
+    def evaluate(state: AnalysisAgentState) -> dict[str, Any]:
+        dialogue = [DialogueMessage.model_validate(item) for item in state.get("full_dialogue_snapshot", [])]
+        latest_user_index, latest_user_message = _latest_message_position(dialogue, "user")
+        latest_support_index, latest_support_message = _latest_message_position(dialogue, "assistant")
+        support_snapshot = SupportAgentSnapshot.model_validate(state.get("support_agent_state", {}))
+        result = evaluate_rules(
+            dialogue=dialogue,
+            snapshot=support_snapshot,
+            policy=policy,
+            csv_repository=csv_repository,
+            knowledge_repository=knowledge_repository,
+            data_limit=data_search_limit,
+            knowledge_limit=knowledge_search_limit,
+        )
+        candidate_reasons = [AnalysisReason.model_validate(item) for item in result["current_reasons"]]
+        escalation_history = list(state.get("escalation_history", []))
+        reasons: list[AnalysisReason] = []
+        reason_events: list[dict[str, Any]] = []
+        for reason in candidate_reasons:
+            event = _build_reason_event(
+                reason=reason,
+                latest_user_index=latest_user_index,
+                latest_support_index=latest_support_index,
+                latest_user_message=result["last_user_message"],
+                latest_support_message=result["last_support_message"],
             )
-            history, profile = conversation_repository.load(state["conversation_id"])
-        else:
-            history, profile = conversation_repository.load(state["conversation_id"])
-        state_history = history[-settings.max_history_messages :]
-        formatted_history = _format_history(state_history)
-        system_prompt = build_inspection_prompt(domain_context=domain_config.system_context)
-        turn_messages = [
-            SystemMessage(content=system_prompt),
-            HumanMessage(
-                content=(
-                    "Conversation ID: "
-                    f"{state['conversation_id']}. Call load_conversation_history to inspect messages,"
-                    " then validate the support agent."
-                ),
-                id=f"analysis-user-{uuid4()}",
-            ),
-        ]
-        return {
-            "conversation_history": state_history,
-            "user_profile": profile,
-            "analysis_metadata": {
-                "history_source": "input" if provided_history else "checkpoint",
-            },
-            "turn_messages": turn_messages,
-            "last_tool_results": [],
-            "formatted_history": formatted_history,
-        }
-
-    def inspection_reasoning(state: AnalysisAgentState) -> dict[str, Any]:
-        response = bound_model.invoke(state.get("turn_messages", []))
-        turn_messages = list(state.get("turn_messages", [])) + [response]
-        return {"turn_messages": turn_messages}
-
-    def route_after_inspection(state: AnalysisAgentState) -> str:
-        last_message = state.get("turn_messages", [])[-1]
-        if isinstance(last_message, AIMessage) and last_message.tool_calls:
-            return "tools"
-        return "dialogue_monitor"
-
-    def capture_tool_results(state: AnalysisAgentState) -> dict[str, Any]:
-        history = list(state.get("last_tool_results", []))
-        tool_messages: list[ToolMessage] = []
-        for message in reversed(state.get("turn_messages", [])):
-            if isinstance(message, ToolMessage):
-                tool_messages.append(message)
+            if _reason_already_escalated(event, escalation_history):
                 continue
-            if tool_messages:
-                break
+            reasons.append(reason)
+            reason_events.append(event)
 
-        tool_messages.reverse()
-        for message in tool_messages:
-            content = _message_text(message)
-            record: dict[str, Any] = {
-                "tool_name": message.name or "tool",
-                "content": content,
-            }
-            try:
-                record.update(json.loads(content))
-            except Exception:
-                record["raw"] = content
-            history.append(record)
-        turn_messages = list(state.get("turn_messages", []))
-        turn_messages.append(AIMessage(content="Tool results captured."))
+        reason_codes = [reason.code for reason in reasons]
+        if reasons:
+            conversation_status = AnalysisConversationStatus(result["conversation_status"])
+            needs_escalation = True
+        elif result.get("needs_escalation"):
+            conversation_status = (
+                AnalysisConversationStatus.WATCH if result.get("watch_recommended") else AnalysisConversationStatus.NORMAL
+            )
+            needs_escalation = False
+        else:
+            conversation_status = AnalysisConversationStatus(result["conversation_status"])
+            needs_escalation = False
+        recommended_tone = derive_recommended_tone(reason_codes, policy.default_output_tone)
+        constraints = derive_constraints(reason_codes)
+        next_steps = derive_next_steps(reason_codes, needs_escalation)
+        dialogue_category, dialogue_intent, _ = build_dialogue_profile(
+            dialogue=dialogue,
+            snapshot=support_snapshot,
+            latest_user_message=result["last_user_message"],
+            status=conversation_status,
+            classifier=issue_classifier,
+        )
+        summary = build_dialogue_summary(
+            dialogue=dialogue,
+            snapshot=support_snapshot,
+            latest_user_message=result["last_user_message"],
+            status=conversation_status,
+        )
+
+        suggested_instruction = None
+        worker_package = None
+        if result["needs_escalation"]:
+            suggested_instruction = build_suggested_instruction(
+                policy=policy,
+                recommended_tone=recommended_tone,
+                suggested_constraints=constraints,
+                possible_next_steps=next_steps,
+                reason_codes=reason_codes,
+            )
+            worker_package = build_worker_package(
+                dialogue=dialogue,
+                dialogue_summary=summary,
+                reasons=reasons,
+                possible_next_steps=next_steps,
+                recommended_tone=recommended_tone,
+                suggested_constraints=constraints,
+                suggested_instruction=suggested_instruction,
+            )
+
         return {
-            "last_tool_results": history,
-            "turn_messages": turn_messages,
+            "current_reasons": [reason.model_dump() for reason in reasons],
+            "current_reason_events": reason_events,
+            "needs_escalation": needs_escalation,
+            "conversation_status": conversation_status.value,
+            "dialogue_category": dialogue_category,
+            "dialogue_intent": dialogue_intent,
+            "dialogue_summary": summary,
+            "possible_next_steps": next_steps,
+            "recommended_tone": recommended_tone.value,
+            "suggested_constraints": constraints,
+            "suggested_worker_instruction": suggested_instruction.model_dump() if suggested_instruction else None,
+            "worker_package": worker_package,
+            "verification_evidence": result["verification_evidence"],
+            "last_user_message": result["last_user_message"],
+            "last_support_message": result["last_support_message"],
+            "last_user_index": latest_user_index,
+            "last_support_index": latest_support_index,
         }
 
-    def dialogue_monitor(state: AnalysisAgentState) -> dict[str, Any]:
-        conversation_text = state.get("formatted_history") or _format_history(state.get("conversation_history", []))
-        last_support_message = _latest_support_reply(state.get("conversation_history", []))
-        monitor_tool = tool_lookup.get("dialogue_monitor_tool")
-        if monitor_tool is None:
-            return {}
-        raw = monitor_tool.invoke({"conversation": conversation_text, "last_support_message": last_support_message})
-        try:
-            signals = json.loads(raw)
-        except Exception:
-            signals = {}
-        return {"detection_signals": signals}
+    def finalize_paused(state: AnalysisAgentState) -> dict[str, Any]:
+        previous = dict(state.get("last_analysis_result") or {})
+        previous.setdefault("conversation_status", state["conversation_status"])
+        previous["paused"] = True
+        return previous
 
-    def priority_node(state: AnalysisAgentState) -> dict[str, Any]:
-        priority_tool = tool_lookup.get("priority_evaluation_tool")
-        detection = state.get("detection_signals", {})
-        if priority_tool is None:
-            return {}
-        raw = priority_tool.invoke({"detection_signals": detection})
-        try:
-            payload = json.loads(raw)
-        except Exception:
-            payload = {"priority": "medium"}
-        return {"priority": payload.get("priority", "medium")}
+    def finalize_worker_update(state: AnalysisAgentState) -> dict[str, Any]:
+        last_result = dict(state.get("last_analysis_result") or {})
+        dialogue = [DialogueMessage.model_validate(item) for item in state.get("full_dialogue_snapshot", [])]
+        latest_user = dialogue[-1].content if dialogue else ""
+        latest_worker_decision = WorkerDecision.model_validate(state["worker_decisions"][-1]) if state.get("worker_decisions") else None
+        if state["conversation_status"] == AnalysisConversationStatus.RESOLVED.value:
+            summary = last_result.get("dialogue_summary") or "The support worker marked the conversation as resolved."
+            return {
+                "current_reasons": [],
+                "needs_escalation": False,
+                "paused": False,
+                "conversation_status": AnalysisConversationStatus.RESOLVED.value,
+                "dialogue_category": last_result.get("dialogue_category", ""),
+                "dialogue_intent": last_result.get("dialogue_intent", ""),
+                "dialogue_summary": summary,
+                "possible_next_steps": ["No further analysis action is required."],
+                "recommended_tone": last_result.get("recommended_tone", policy.default_output_tone.value),
+                "suggested_constraints": [],
+                "suggested_worker_instruction": None,
+                "worker_package": None,
+                "verification_evidence": last_result.get("verification_evidence", []),
+                "last_user_message": latest_user,
+                "last_support_message": last_result.get("last_support_message"),
+                "current_reason_events": [],
+                "last_user_index": last_result.get("last_user_index"),
+                "last_support_index": last_result.get("last_support_index"),
+            }
 
-    def parse_inspection(state: AnalysisAgentState) -> dict[str, Any]:
-        issue_type = None
-        detected_issues: list[str] = []
-        findings: list[dict[str, Any]] = []
-        for message in reversed(state.get("turn_messages", [])):
-            if isinstance(message, AIMessage) and not message.tool_calls:
-                try:
-                    payload = json.loads(_message_text(message))
-                    issue_type = payload.get("issue_type")
-                    detected_issues = list(payload.get("detected_issues", []))
-                    findings = list(payload.get("support_agent_findings", []))
-                except Exception:
-                    continue
-                break
+        if (
+            state["conversation_status"] == AnalysisConversationStatus.NORMAL.value
+            and latest_worker_decision
+            and latest_worker_decision.action.lower() == "resume_monitoring"
+        ):
+            return {
+                "current_reasons": [],
+                "needs_escalation": False,
+                "paused": False,
+                "conversation_status": AnalysisConversationStatus.NORMAL.value,
+                "dialogue_category": last_result.get("dialogue_category", ""),
+                "dialogue_intent": last_result.get("dialogue_intent", ""),
+                "dialogue_summary": "Worker review is complete. Continue monitoring the next user turn.",
+                "possible_next_steps": ["Resume normal monitoring on the next user message."],
+                "recommended_tone": last_result.get("recommended_tone", policy.default_output_tone.value),
+                "suggested_constraints": [],
+                "suggested_worker_instruction": None,
+                "worker_package": None,
+                "verification_evidence": last_result.get("verification_evidence", []),
+                "last_user_message": latest_user,
+                "last_support_message": last_result.get("last_support_message"),
+                "current_reason_events": [],
+                "last_user_index": last_result.get("last_user_index"),
+                "last_support_index": last_result.get("last_support_index"),
+            }
+
         return {
-            "issue_type": issue_type,
-            "detected_issues": detected_issues,
-            "support_agent_findings": findings,
+            "current_reasons": [],
+            "current_reason_events": [],
+            "needs_escalation": False,
+            "paused": True,
+            "conversation_status": AnalysisConversationStatus.WORKER_REVIEWING.value,
+            "dialogue_category": last_result.get("dialogue_category", ""),
+            "dialogue_intent": last_result.get("dialogue_intent", ""),
+            "dialogue_summary": "The support worker is reviewing the conversation under the latest worker instructions.",
+            "possible_next_steps": ["Wait for the revised support reply or the next worker decision."],
+            "recommended_tone": last_result.get("recommended_tone", policy.default_output_tone.value),
+            "suggested_constraints": [],
+            "suggested_worker_instruction": None,
+            "worker_package": None,
+            "verification_evidence": last_result.get("verification_evidence", []),
+            "last_user_message": latest_user,
+            "last_support_message": last_result.get("last_support_message"),
+            "last_user_index": last_result.get("last_user_index"),
+            "last_support_index": last_result.get("last_support_index"),
         }
 
-    def summary_node(state: AnalysisAgentState) -> dict[str, Any]:
-        summary_tool = tool_lookup.get("summary_tool")
-        if summary_tool is None:
-            return {}
-        conversation_text = state.get("formatted_history") or _format_history(state.get("conversation_history", []))
-        raw = summary_tool.invoke(
-            {
-                "conversation_history": conversation_text,
-                "issue_type": state.get("issue_type"),
-                "detected_issues": state.get("detected_issues", []),
-                "user_profile": state.get("user_profile", {}),
-            }
-        )
-        try:
-            payload = json.loads(raw)
-            summary_text = payload.get("case_summary") or json.dumps(payload)
-            analysis_metadata = {"summary_payload": payload}
-        except Exception:
-            summary_text = str(raw)
-            analysis_metadata = {}
-        return {"summary": summary_text, "analysis_metadata": analysis_metadata}
+    def finalize_turn(state: AnalysisAgentState) -> dict[str, Any]:
+        current_result = {
+            "conversation_id": state["conversation_id"],
+            "conversation_status": state["conversation_status"],
+            "needs_escalation": state.get("needs_escalation", False),
+            "paused": state.get("paused", False),
+            "current_reasons": list(state.get("current_reasons", [])),
+            "dialogue_category": state.get("dialogue_category", ""),
+            "dialogue_intent": state.get("dialogue_intent", ""),
+            "dialogue_summary": state.get("dialogue_summary", ""),
+            "possible_next_steps": list(state.get("possible_next_steps", [])),
+            "recommended_tone": state.get("recommended_tone", policy.default_output_tone.value),
+            "suggested_constraints": list(state.get("suggested_constraints", [])),
+            "suggested_worker_instruction": state.get("suggested_worker_instruction"),
+            "worker_package": state.get("worker_package"),
+            "verification_evidence": list(state.get("verification_evidence", [])),
+            "last_user_message": state.get("last_user_message"),
+            "last_support_message": state.get("last_support_message"),
+        }
 
-    def next_steps_node(state: AnalysisAgentState) -> dict[str, Any]:
-        tool = tool_lookup.get("next_steps_recommendation_tool")
-        if tool is None:
-            return {}
-        raw = tool.invoke(
-            {
-                "summary": state.get("summary", ""),
-                "priority": state.get("priority", "medium"),
-                "detected_issues": state.get("detected_issues", []),
-            }
-        )
-        try:
-            steps = json.loads(raw)
-        except Exception:
-            steps = ["Review case with engineering", "Send personal follow-up to user"]
-        if isinstance(steps, dict):
-            steps = list(steps.values())
-        return {"next_steps": steps}
+        escalation_history = list(state.get("escalation_history", []))
+        if state.get("needs_escalation") and state["conversation_status"] == AnalysisConversationStatus.WAITING_FOR_WORKER.value:
+            escalation_history.append(
+                {
+                    "timestamp": datetime.now(UTC).isoformat(),
+                    "status": AnalysisConversationStatus.ESCALATED.value,
+                    "reasons": list(state.get("current_reason_events", [])),
+                    "user_message_index": state.get("last_user_index"),
+                    "assistant_message_index": state.get("last_support_index"),
+                }
+            )
 
-    def save_results(state: AnalysisAgentState) -> dict[str, Any]:
-        detection = DetectionSignals.model_validate(state.get("detection_signals", {}))
-        findings = [SupportValidationFinding.model_validate(item) for item in state.get("support_agent_findings", [])]
-        analysis_result = AnalysisResult(
-            conversation_id=state["conversation_id"],
-            domain_key=state["domain_key"],
-            issue_type=state.get("issue_type"),
-            priority=state.get("priority", "medium"),
-            summary=state.get("summary", ""),
-            user_profile=user_profile_repository.find_profile(
-                state.get("user_profile", {}).get("display_name"),
-                state.get("user_profile", {}),
-            ),
-            detected_issues=state.get("detected_issues", []),
-            detection_signals=detection,
-            support_agent_findings=findings,
-            next_steps=state.get("next_steps", []),
-            analysis_metadata=state.get("analysis_metadata", {}),
-            conversation_history=state.get("conversation_history", []),
-        )
-        analysis_repository.upsert(analysis_result)
-        return {"analysis_metadata": {**state.get("analysis_metadata", {}), "saved": True}}
+        return {
+            "last_analysis_result": current_result,
+            "escalation_history": escalation_history,
+        }
 
     graph = StateGraph(AnalysisAgentState)
-    graph.add_node("prepare_context", prepare_context)
-    graph.add_node("inspection_reasoning", inspection_reasoning)
-    graph.add_node("tools", tool_node)
-    graph.add_node("capture_tool_results", capture_tool_results)
-    graph.add_node("dialogue_monitor", dialogue_monitor)
-    graph.add_node("priority", priority_node)
-    graph.add_node("parse_inspection", parse_inspection)
-    graph.add_node("summary", summary_node)
-    graph.add_node("next_steps", next_steps_node)
-    graph.add_node("save_results", save_results)
-
-    graph.add_edge(START, "prepare_context")
-    graph.add_edge("prepare_context", "inspection_reasoning")
+    graph.add_node("prepare_turn", prepare_turn)
+    graph.add_node("evaluate", evaluate)
+    graph.add_node("finalize_paused", finalize_paused)
+    graph.add_node("finalize_worker_update", finalize_worker_update)
+    graph.add_node("finalize_turn", finalize_turn)
+    graph.add_edge(START, "prepare_turn")
     graph.add_conditional_edges(
-        "inspection_reasoning",
-        route_after_inspection,
+        "prepare_turn",
+        route_after_prepare,
         {
-            "tools": "tools",
-            "dialogue_monitor": "dialogue_monitor",
+            "evaluate": "evaluate",
+            "finalize_paused": "finalize_paused",
+            "finalize_worker_update": "finalize_worker_update",
         },
     )
-    graph.add_edge("tools", "capture_tool_results")
-    graph.add_edge("capture_tool_results", "inspection_reasoning")
-    graph.add_edge("dialogue_monitor", "priority")
-    graph.add_edge("priority", "parse_inspection")
-    graph.add_edge("parse_inspection", "summary")
-    graph.add_edge("summary", "next_steps")
-    graph.add_edge("next_steps", "save_results")
-    graph.add_edge("save_results", END)
-
+    graph.add_edge("evaluate", "finalize_turn")
+    graph.add_edge("finalize_paused", "finalize_turn")
+    graph.add_edge("finalize_worker_update", "finalize_turn")
+    graph.add_edge("finalize_turn", END)
     return graph.compile(checkpointer=checkpointer)

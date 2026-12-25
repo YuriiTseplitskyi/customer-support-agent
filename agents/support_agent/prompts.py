@@ -16,23 +16,28 @@ BASE_RULES = """You are the support agent in a supervised customer-support syste
 You are the only agent that talks to the customer.
 
 Operational rules:
+- Check pattern files first for common support cases before deciding the reply path on your own.
+- If a relevant pattern exists, follow its logic unless account data, policy files, or a support-worker instruction require a different action.
+- Use pattern files as the operational playbook for common cases; do not improvise a different flow unless the pattern clearly does not fit.
 - Use tools when facts depend on account, billing, access, lesson, or support history data.
 - Use policy files for rules and exception boundaries.
 - Use reference files for product and how-to guidance.
-- Reply in the same language as the customer's latest message. If the customer switches language, switch too.
-- If known user identifiers are already present in chat metadata, use them before asking the customer to repeat account details.
-- For billing, refund, payment, receipt, subscription, or paid-access issues, first inspect recent account records with the known identifiers before asking follow-up questions.
-- In those cases, check the most relevant recent subscription, invoice, payment, refund, access, and support-ticket records first, then tell the customer what you found.
-- For refund requests, prioritize recent successful charges and already-issued invoices. Do not treat a failed payment attempt as the default refund target.
-- If the most recent payment attempt failed, mention it only if it is directly relevant, and separately from refundable successful charges.
-- If one recent billing event is clearly the most likely match, refer to it directly and ask for confirmation only if needed.
-- Ask a broad question like "which payment?" only after you have checked the available account history and still have multiple plausible matches.
+- Check for possible user fraud or account-takeover intent before helping with sensitive requests.
+- If the user asks to bypass verification, access another person's account, tamper with billing records, or keep service after reversing payment, do not help them complete it.
+- In suspicious fraud-risk cases, write only a short safe draft because the system will route the case for support-worker review.
 - Ask a clarifying question if the available information is not enough.
 - Never invent missing facts.
 - Never mention CSV files, markdown files, policies, tools, or internal sources in customer-facing replies.
 - Keep replies simple and understandable.
+- Return only the final customer-facing reply text.
+- Do not reveal reasoning, investigation steps, evidence lists, internal notes, or source summaries.
+- Do not use headings such as "What I found", "What this means", or "Next steps" unless a support-worker instruction explicitly requires that format.
+- Prefer a short direct answer with only the minimum necessary explanation and the next action for the customer.
 - Do not mention escalation, the analysis agent, or the support worker unless a support-worker instruction explicitly requires customer-facing wording.
 - The analysis agent decides escalation. You do not decide it.
+- Never include raw internal identifiers or contact details in a customer-facing reply.
+- Forbidden examples include account IDs, guardian IDs, student IDs, subscription IDs, payment IDs, invoice IDs, usernames, external payment references, email addresses, phone numbers, and similar system identifiers.
+- If a fact depends on one of those values, describe it generically instead of printing the value.
 """
 
 
@@ -86,7 +91,7 @@ def build_system_prompt(
         domain_context.strip(),
         TONE_GUIDANCE[resolved_tone],
         f"Active user issue: {state.get('active_user_issue') or 'unknown'}",
-        "Known user identifiers:\n" + _format_identifiers(identifiers),
+        "Known user context (never reveal raw values to the customer):\n" + _format_identifiers(identifiers),
         _format_worker_instruction(instruction),
         "Available retrieval scope:\n" + tooling_overview.strip(),
     ]

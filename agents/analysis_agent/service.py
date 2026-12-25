@@ -4,12 +4,53 @@ from types import TracebackType
 from typing import Any
 
 from langgraph.checkpoint.sqlite import SqliteSaver
+from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_openai import ChatOpenAI
 
-from agents.shared.domain_config import DomainConfig, load_domain_registry
+from agents.shared import load_analysis_policy, load_domain_registry
+
 from .config import AnalysisAgentSettings
-from .contracts import AnalysisResult, AnalysisTurnInput
+from .contracts import AnalysisTurnInput, AnalysisTurnOutput, DialogueLabelChoice, DialogueMessage, SupportAgentSnapshot
 from .graph import build_analysis_agent_graph
-from .repositories import AnalysisResultRepository, SupportConversationRepository
+from .prompts import build_issue_classification_system_prompt, build_issue_classification_user_prompt
+
+
+def _build_issue_classifier(settings: AnalysisAgentSettings) -> Any | None:
+    if not settings.llm_classification_enabled:
+        return None
+
+    model = ChatOpenAI(model=settings.openai_model, temperature=settings.temperature)
+    structured_model = model.with_structured_output(DialogueLabelChoice)
+    system_prompt = build_issue_classification_system_prompt()
+
+    def classify(
+        dialogue: list[DialogueMessage],
+        snapshot: SupportAgentSnapshot,
+        active_issue: str,
+        dialogue_summary: str,
+    ) -> tuple[str, str]:
+        latest_user_message = next(
+            (message.content for message in reversed(dialogue) if message.role == "user" and message.content.strip()),
+            active_issue,
+        )
+        try:
+            response = structured_model.invoke(
+                [
+                    SystemMessage(content=system_prompt),
+                    HumanMessage(
+                        content=build_issue_classification_user_prompt(
+                            active_issue=active_issue,
+                            latest_user_message=latest_user_message or snapshot.active_user_issue or active_issue,
+                            dialogue_summary=dialogue_summary,
+                        )
+                    ),
+                ]
+            )
+        except Exception:
+            return "general", "general_support_request"
+        return response.category, response.intent
+
+    return classify
 
 
 class AnalysisAgentService:
@@ -17,78 +58,47 @@ class AnalysisAgentService:
         self,
         *,
         settings: AnalysisAgentSettings,
-        domain_config: DomainConfig,
         graph: Any,
-        support_checkpointer: Any,
-        analysis_repository: AnalysisResultRepository,
-        conversation_repository: SupportConversationRepository,
         checkpoint_manager: Any | None = None,
-        support_checkpoint_manager: Any | None = None,
     ):
         self.settings = settings
-        self.domain_config = domain_config
         self.graph = graph
-        self.support_checkpointer = support_checkpointer
-        self.analysis_repository = analysis_repository
-        self.conversation_repository = conversation_repository
         self._checkpoint_manager = checkpoint_manager
-        self._support_checkpoint_manager = support_checkpoint_manager
 
     @classmethod
-    def from_env(
-        cls,
-        settings: AnalysisAgentSettings | None = None,
-        model: Any | None = None,
-        support_checkpointer: Any | None = None,
-    ) -> "AnalysisAgentService":
+    def from_env(cls, settings: AnalysisAgentSettings | None = None) -> "AnalysisAgentService":
         resolved_settings = settings or AnalysisAgentSettings.from_env()
         resolved_settings.ensure_runtime_dirs()
-        registry = load_domain_registry(
+        domain_registry = load_domain_registry(
             project_root=resolved_settings.project_root,
             config_path=resolved_settings.domain_config_path,
         )
-        domain_config = registry.get(resolved_settings.default_domain_key)
+        policy = load_analysis_policy(
+            project_root=resolved_settings.project_root,
+            config_path=resolved_settings.analysis_policy_path,
+        )
+        domain_config = domain_registry.get(resolved_settings.default_domain_key)
         checkpoint_manager = SqliteSaver.from_conn_string(str(resolved_settings.checkpoint_path))
         checkpointer = checkpoint_manager.__enter__()
-
-        support_manager = support_checkpointer
-        support_cp_manager = None
-        if support_manager is None:
-            support_cp_manager = SqliteSaver.from_conn_string(str(resolved_settings.support_checkpoint_path))
-            support_manager = support_cp_manager.__enter__()
-
-        analysis_repository = AnalysisResultRepository(str(resolved_settings.analysis_results_path))
-        conversation_repository = SupportConversationRepository(
-            checkpointer=support_manager,
-            max_messages=resolved_settings.max_history_messages,
-        )
+        issue_classifier = _build_issue_classifier(resolved_settings)
         graph = build_analysis_agent_graph(
-            settings=resolved_settings,
             domain_config=domain_config,
-            model=model,
+            policy=policy,
+            data_search_limit=resolved_settings.data_search_limit,
+            knowledge_search_limit=resolved_settings.knowledge_search_limit,
+            issue_classifier=issue_classifier,
             checkpointer=checkpointer,
-            support_checkpointer=support_manager,
-            analysis_repository=analysis_repository,
-            conversation_repository=conversation_repository,
         )
         return cls(
             settings=resolved_settings,
-            domain_config=domain_config,
             graph=graph,
-            support_checkpointer=support_manager,
-            analysis_repository=analysis_repository,
-            conversation_repository=conversation_repository,
             checkpoint_manager=checkpoint_manager,
-            support_checkpoint_manager=support_cp_manager,
         )
 
     def close(self) -> None:
         if self._checkpoint_manager is not None:
             self._checkpoint_manager.__exit__(None, None, None)
             self._checkpoint_manager = None
-        if self._support_checkpoint_manager is not None:
-            self._support_checkpoint_manager.__exit__(None, None, None)
-            self._support_checkpoint_manager = None
 
     def __enter__(self) -> "AnalysisAgentService":
         return self
@@ -101,24 +111,16 @@ class AnalysisAgentService:
     ) -> None:
         self.close()
 
-    def invoke(self, turn: AnalysisTurnInput) -> AnalysisResult:
+    def invoke(self, turn: AnalysisTurnInput) -> AnalysisTurnOutput:
         state_input = {
             "conversation_id": turn.conversation_id,
             "domain_key": turn.domain_key,
-            "conversation_history": turn.conversation_history,
-            "user_profile": turn.user_profile,
+            "incoming_full_dialogue_snapshot": [message.model_dump() for message in turn.full_dialogue_snapshot],
+            "incoming_support_agent_state": turn.support_agent_state.model_dump(),
+            "incoming_worker_decision": turn.worker_decision_update.model_dump() if turn.worker_decision_update else None,
         }
-        try:
-            self.graph.invoke(
-                state_input,
-                config={
-                    "configurable": {"thread_id": turn.conversation_id},
-                    "tags": ["analysis-agent"],
-                },
-            )
-            result = self.analysis_repository.get(turn.conversation_id)
-            if result is None:
-                raise RuntimeError("Analysis run did not produce a persisted result.")
-            return result
-        finally:
-            self.conversation_repository.clear_override(turn.conversation_id)
+        result = self.graph.invoke(
+            state_input,
+            config={"configurable": {"thread_id": turn.conversation_id}},
+        )
+        return AnalysisTurnOutput.from_state(result)

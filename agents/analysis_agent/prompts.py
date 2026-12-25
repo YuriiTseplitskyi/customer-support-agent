@@ -1,70 +1,44 @@
 from __future__ import annotations
 
-from textwrap import dedent
-from typing import Any
+from .contracts import CATEGORY_INTENT_OPTIONS
 
 
-def build_inspection_prompt(*, domain_context: str) -> str:
-    return dedent(
-        f"""
-        You are the Analysis Agent supervising a support conversation.
-        Goals:
-        - verify if the support agent used the right tools and logic
-        - check grounding against documentation and policies
-        - spot missing clarifications or steps
-        - detect if the assistant appears generic, repetitive, or incorrect
-
-        You can call tools to read the same documents and data the support agent uses.
-        Start by calling load_conversation_history to pull the full dialogue and metadata.
-        Then, when helpful, call reference/document search tools to validate claims.
-
-        Domain context:
-        {domain_context.strip()}
-
-        Return concise findings as JSON with fields:
-        {{
-          "issue_type": <short label>,
-          "detected_issues": [list of concise bullet strings],
-          "support_agent_findings": [
-            {{"issue": <what you noticed>, "severity": "info"|"warning"|"error"}}
-          ]
-        }}
-        Keep answers factual and derived from the evidence you gather via tools.
-        """
-    ).strip()
+def build_issue_classification_system_prompt() -> str:
+    sections = [
+        "You label support dialogues for a support worker.",
+        "Choose exactly one category and exactly one intent.",
+        "The intent must belong to the chosen category.",
+        "Use only the allowed options below.",
+        "",
+        "Allowed categories and intents:",
+    ]
+    for category, intents in CATEGORY_INTENT_OPTIONS.items():
+        sections.append(f"- {category}")
+        for intent in sorted(intents):
+            sections.append(f"  - {intent}")
+    sections.extend(
+        [
+            "",
+            "Important:",
+            "- Base the label on the actual user issue in the dialogue, not on random phrases.",
+            "- Prefer the most specific valid intent.",
+            "- If the case does not clearly fit a specific option, choose category 'general' and intent 'general_support_request'.",
+            "- Return only the structured category and intent fields.",
+        ]
+    )
+    return "\n".join(sections)
 
 
-def build_summary_prompt(*, domain_context: str, user_profile: dict[str, Any]) -> str:
-    profile_lines = [f"{key}: {value}" for key, value in user_profile.items()] or ["unknown user"]
-    profile_block = "\n".join(profile_lines)
-    return dedent(
-        f"""
-        You are preparing a manager-facing case summary.
-        Use the conversation history, detected issues, and validation findings to summarize.
-
-        Domain context:
-        {domain_context.strip()}
-
-        User profile:
-        {profile_block}
-
-        Produce JSON with:
-        {{
-          "case_summary": <2-4 sentences>,
-          "user_problem": <1-2 sentences>,
-          "steps_attempted": <bullet-style short text>,
-          "current_status": <one line>,
-          "why_attention": <one line explaining why this needs manager review>
-        }}
-        """
-    ).strip()
-
-
-def build_next_steps_prompt() -> str:
-    return dedent(
-        """
-        Suggest 3-6 next actions for a support manager reviewing this case.
-        Mix quick fixes, clarifications to request, and corrective actions for the support agent when relevant.
-        Output as a JSON array of short action strings.
-        """
-    ).strip()
+def build_issue_classification_user_prompt(
+    *,
+    active_issue: str,
+    latest_user_message: str,
+    dialogue_summary: str,
+) -> str:
+    return "\n".join(
+        [
+            f"Primary user issue: {active_issue or 'Unknown'}",
+            f"Latest user message: {latest_user_message or 'Unknown'}",
+            f"Dialogue summary: {dialogue_summary or 'Unknown'}",
+        ]
+    )

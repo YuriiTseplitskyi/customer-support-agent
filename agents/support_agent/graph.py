@@ -9,14 +9,14 @@ from langchain_openai import ChatOpenAI
 from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import ToolNode
 
-from agents.shared.domain_config import DomainConfig
+from agents.shared import CsvRepository, DomainConfig, KnowledgeRepository, build_retrieval_tools
+from agents.shared.fraud_signals import detect_possible_user_fraud
+from agents.shared.user_reply_safety import sanitize_user_reply
 
 from .config import SupportAgentSettings
 from .contracts import MessageHistoryEntry, WorkerInstruction
 from .prompts import build_system_prompt
-from .repositories import CsvRepository, KnowledgeRepository
 from .state import SupportAgentState
-from .tools import build_support_tools
 
 
 def _message_text(message: AIMessage | HumanMessage | ToolMessage) -> str:
@@ -51,6 +51,8 @@ def _tooling_overview(csv_repository: CsvRepository, knowledge_repository: Knowl
     sections = [
         "Operational tables:",
         "\n".join(f"- {table_name}" for table_name in csv_repository.available_tables()),
+        "Pattern files:",
+        "\n".join(f"- {file_id}" for file_id in knowledge_repository.available_files(categories=["patterns"])),
         "Reference files:",
         "\n".join(
             f"- {file_id}"
@@ -71,7 +73,7 @@ def build_support_agent_graph(
 ):
     csv_repository = CsvRepository(domain_config.data_root)
     knowledge_repository = KnowledgeRepository(domain_config.knowledge_root)
-    tools = build_support_tools(
+    tools = build_retrieval_tools(
         csv_repository=csv_repository,
         knowledge_repository=knowledge_repository,
         data_search_limit=settings.data_search_limit,
@@ -115,10 +117,23 @@ def build_support_agent_graph(
             )
 
         active_user_issue = state.get("active_user_issue")
-        if incoming_instruction.get("task"):
-            active_user_issue = incoming_instruction["task"]
-        elif incoming_user_message:
+        if incoming_instruction and not incoming_user_message:
+            for entry in reversed(history):
+                if entry.get("role") == "user" and entry.get("content"):
+                    active_user_issue = str(entry["content"])
+                    break
+        if incoming_user_message:
             active_user_issue = incoming_user_message
+
+        fraud_risk_signals = detect_possible_user_fraud(incoming_user_message or "")
+
+        # Preserve prior lookup context when the worker asks for a revised reply
+        # on the same issue. A worker instruction is not itself the user issue.
+        last_tool_results = (
+            list(state.get("last_tool_results", []))
+            if incoming_instruction and not incoming_user_message
+            else []
+        )
 
         previous_draft = state.get("draft_message") or state.get("previous_draft_message")
 
@@ -128,12 +143,13 @@ def build_support_agent_graph(
             "user_display_name": display_name,
             "known_user_identifiers": known_identifiers,
             "active_user_issue": active_user_issue,
+            "fraud_risk_signals": fraud_risk_signals,
             "open_worker_instruction": incoming_instruction or None,
             "pending_review": False,
             "draft_message": None,
             "assistant_message": None,
             "send_target": None,
-            "last_tool_results": [],
+            "last_tool_results": last_tool_results,
             "previous_draft_message": previous_draft,
             "message_history": history,
             "conversation_messages": conversation_updates,
@@ -204,8 +220,11 @@ def build_support_agent_graph(
         if state.get("open_worker_instruction"):
             instruction = WorkerInstruction.model_validate(state["open_worker_instruction"])
         review_before_send = bool(instruction.review_before_send) if instruction else False
-        send_target = "support_worker" if review_before_send else "user"
+        fraud_risk_review = bool(state.get("fraud_risk_signals"))
+        send_target = "support_worker" if review_before_send or fraud_risk_review else "user"
         assistant_text = _message_text(last_ai_message)
+        if send_target == "user":
+            assistant_text = sanitize_user_reply(assistant_text)
         history = list(state.get("message_history", []))
         history.append(
             MessageHistoryEntry(
@@ -217,9 +236,10 @@ def build_support_agent_graph(
 
         updates: dict[str, Any] = {
             "assistant_message": assistant_text,
-            "draft_message": assistant_text if review_before_send else None,
-            "pending_review": review_before_send,
+            "draft_message": assistant_text if review_before_send or fraud_risk_review else None,
+            "pending_review": review_before_send or fraud_risk_review,
             "send_target": send_target,
+            "fraud_risk_signals": [],
             "open_worker_instruction": None,
             "incoming_user_message": None,
             "incoming_worker_instruction": None,
@@ -228,7 +248,7 @@ def build_support_agent_graph(
             "turn_messages": _clear_messages(list(state.get("turn_messages", []))),
         }
 
-        if review_before_send:
+        if review_before_send or fraud_risk_review:
             updates["previous_draft_message"] = assistant_text
         else:
             updates["conversation_messages"] = [last_ai_message]
