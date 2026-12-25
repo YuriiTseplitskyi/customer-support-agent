@@ -17,6 +17,10 @@ from agents.support_agent.service import SupportAgentService
 from .store import ConversationRecord, ConversationStore
 
 
+class ConversationPausedError(RuntimeError):
+    """The conversation waits for a support worker."""
+
+
 class AppOrchestrator:
     def __init__(
         self,
@@ -37,6 +41,8 @@ class AppOrchestrator:
 
     def send_user_message(self, conversation_id: str, message: str) -> ConversationRecord:
         record = self.store.get(conversation_id)
+        if record.is_paused:
+            raise ConversationPausedError(f"{conversation_id} waits for a support worker.")
         record.messages.append(DialogueMessage(role="user", content=message))
 
         with self._support_service() as support_service:
@@ -78,9 +84,6 @@ class AppOrchestrator:
             if analysis_output.worker_package
             else None
         )
-        if analysis_output.needs_escalation:
-            record.pending_review = False
-            record.pending_draft = None
         return self.store.save(record)
 
     def run_worker_instruction(
@@ -153,7 +156,8 @@ class AppOrchestrator:
             return record
 
         sanitized_draft = self._sanitize_user_message(approved_draft)
-        record.pending_draft = sanitized_draft
+        with self._support_service() as support_service:
+            support_service.record_approved_reply(record.conversation_id, sanitized_draft)
         record.messages.append(DialogueMessage(role="assistant", content=sanitized_draft))
         record.pending_review = False
         record.pending_draft = None

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from types import TracebackType
 from typing import Any
 
@@ -22,6 +23,8 @@ from .prompts import (
     build_issue_classification_system_prompt,
     build_issue_classification_user_prompt,
 )
+
+logger = logging.getLogger(__name__)
 
 
 def _build_issue_classifier(settings: AnalysisAgentSettings) -> Any | None:
@@ -62,6 +65,7 @@ def _build_issue_classifier(settings: AnalysisAgentSettings) -> Any | None:
                 ]
             )
         except Exception:
+            logger.warning("Dialogue labelling failed, using the general label.", exc_info=True)
             return "general", "general_support_request"
         return response.category, response.intent
 

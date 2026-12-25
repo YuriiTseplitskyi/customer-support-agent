@@ -6,6 +6,11 @@ _EMAIL_PATTERN = re.compile(r"\b[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[A-Za-z]{2,}
 _PHONE_PATTERN = re.compile(
     r"(?<!\w)(?:\+?\d[\d().\-\s]{6,}\d|\(\d{3}\)\s*\d{3}[-.\s]?\d{4})(?!\w)"
 )
+_DATE_PATTERN = re.compile(
+    r"((?<![\d+.\-])"
+    r"(?:(?:19|20)\d{2}-[01]\d-[0-3]\d|[0-3]?\d[.-][01]?\d[.-](?:19|20)\d{2})"
+    r"(?:[ T]\d{2}:\d{2}(?::\d{2})?)?(?![.\-]?\d))"
+)
 _EXTERNAL_REF_PATTERN = re.compile(r"\bext_[a-z0-9_]+\b", re.IGNORECASE)
 _USERNAME_PATTERN = re.compile(r"\b[a-z0-9._-]+@student\.[a-z0-9.-]+\b", re.IGNORECASE)
 
@@ -66,6 +71,13 @@ _TOKEN_REPLACEMENTS: list[tuple[re.Pattern[str], str]] = [
 ]
 
 
+def _hide_phone_numbers(text: str) -> str:
+    # Dates look like phone numbers to the pattern, so only the text between them is searched.
+    parts = _DATE_PATTERN.split(text)
+    parts[::2] = [_PHONE_PATTERN.sub("the phone number on file", part) for part in parts[::2]]
+    return "".join(parts)
+
+
 def sanitize_user_reply(text: str) -> str:
     sanitized = text
 
@@ -74,7 +86,7 @@ def sanitize_user_reply(text: str) -> str:
 
     sanitized = _USERNAME_PATTERN.sub("the student login", sanitized)
     sanitized = _EMAIL_PATTERN.sub("the email address on file", sanitized)
-    sanitized = _PHONE_PATTERN.sub("the phone number on file", sanitized)
+    sanitized = _hide_phone_numbers(sanitized)
     sanitized = _EXTERNAL_REF_PATTERN.sub("the external billing reference", sanitized)
 
     for pattern, replacement in _TOKEN_REPLACEMENTS:
@@ -87,7 +99,7 @@ def sanitize_user_reply(text: str) -> str:
         flags=re.IGNORECASE,
     )
     sanitized = re.sub(r"\(\s*,\s*", "(", sanitized)
-    sanitized = re.sub(r"\s{2,}", " ", sanitized)
-    sanitized = re.sub(r"\s+([,.)])", r"\1", sanitized)
-    sanitized = re.sub(r"([(])\s+", r"\1", sanitized)
+    sanitized = re.sub(r"[ \t]{2,}", " ", sanitized)
+    sanitized = re.sub(r"[ \t]+([,.)])", r"\1", sanitized)
+    sanitized = re.sub(r"([(])[ \t]+", r"\1", sanitized)
     return sanitized.strip()

@@ -6,10 +6,8 @@ analysis:
     regenerate: true
     answer_format: "short clear reply to user"
   thresholds:
-    escalate_after_support_replies_on_same_issue: 3
     escalate_after_repeated_clarifying_questions: 5
     escalate_after_total_turns_without_resolution: 12
-    watch_after_support_replies_on_same_issue: 2
     watch_after_repeated_clarifying_questions: 3
     watch_after_total_turns_without_resolution: 8
     confusing_message_word_count: 220

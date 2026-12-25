@@ -12,16 +12,16 @@ def render_user_view(orchestrator: AppOrchestrator, record: ConversationRecord) 
         with st.chat_message(avatar):
             st.write(message.content)
 
-    blocked = record.pending_review or record.status in {"waiting_for_worker", "worker_reviewing"}
+    blocked = record.is_paused
     if record.pending_review:
         st.info(
             "Support worker review is in progress. The draft has not been sent to the user yet."
         )
-    elif record.status in {"waiting_for_worker", "worker_reviewing"}:
+    elif blocked:
         st.info("This conversation is paused while the support worker reviews the escalation.")
 
     prompt = st.chat_input("Send a user message", disabled=blocked)
-    if prompt:
+    if prompt and not blocked:
         with st.chat_message("user"):
             st.write(prompt)
         with st.spinner("Support agent is responding..."):

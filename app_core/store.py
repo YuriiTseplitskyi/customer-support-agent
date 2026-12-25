@@ -34,6 +34,11 @@ class ConversationRecord(BaseModel):
         return str(self.analysis_result.get("conversation_status", "normal"))
 
     @property
+    def is_paused(self) -> bool:
+        """A support worker has to act before the user can go on."""
+        return self.pending_review or self.status in {"waiting_for_worker", "worker_reviewing"}
+
+    @property
     def last_summary(self) -> str:
         return str(self.analysis_result.get("dialogue_summary", ""))
 

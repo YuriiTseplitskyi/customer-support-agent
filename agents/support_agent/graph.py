@@ -220,7 +220,7 @@ def build_support_agent_graph(
             )
 
         return {
-            "last_tool_results": records,
+            "last_tool_results": [*state.get("last_tool_results", []), *records],
             "message_history": history,
         }
 
@@ -246,7 +246,7 @@ def build_support_agent_graph(
         history = list(state.get("message_history", []))
         history.append(
             MessageHistoryEntry(
-                role="assistant_draft" if review_before_send else "assistant",
+                role="assistant" if send_target == "user" else "assistant_draft",
                 content=assistant_text,
                 metadata={"send_target": send_target},
             ).model_dump()

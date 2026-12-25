@@ -234,8 +234,12 @@ def build_analysis_agent_graph(
             data_limit=data_search_limit,
             knowledge_limit=knowledge_search_limit,
         )
+        # The other worker decisions end the turn before this node. A reply that a worker has just
+        # approved is not judged again; the rules go on with the next user message.
+        worker_resumed = bool(state.get("worker_decision_applied"))
         candidate_reasons = [
-            AnalysisReason.model_validate(item) for item in result["current_reasons"]
+            AnalysisReason.model_validate(item)
+            for item in ([] if worker_resumed else result["current_reasons"])
         ]
         escalation_history = list(state.get("escalation_history", []))
         reasons: list[AnalysisReason] = []
@@ -254,7 +258,10 @@ def build_analysis_agent_graph(
             reason_events.append(event)
 
         reason_codes = [reason.code for reason in reasons]
-        if reasons:
+        if worker_resumed:
+            conversation_status = AnalysisConversationStatus.NORMAL
+            needs_escalation = False
+        elif reasons:
             conversation_status = AnalysisConversationStatus(result["conversation_status"])
             needs_escalation = True
         elif result.get("needs_escalation"):
@@ -286,7 +293,7 @@ def build_analysis_agent_graph(
 
         suggested_instruction = None
         worker_package = None
-        if result["needs_escalation"]:
+        if needs_escalation:
             suggested_instruction = build_suggested_instruction(
                 policy=policy,
                 recommended_tone=recommended_tone,
@@ -315,7 +322,7 @@ def build_analysis_agent_graph(
             "possible_next_steps": next_steps,
             "recommended_tone": recommended_tone.value,
             "suggested_constraints": constraints,
-            "suggested_worker_instruction": suggested_instruction.model_dump()
+            "suggested_worker_instruction": suggested_instruction.model_dump(mode="json")
             if suggested_instruction
             else None,
             "worker_package": worker_package,
@@ -338,11 +345,6 @@ def build_analysis_agent_graph(
             DialogueMessage.model_validate(item) for item in state.get("full_dialogue_snapshot", [])
         ]
         latest_user = dialogue[-1].content if dialogue else ""
-        latest_worker_decision = (
-            WorkerDecision.model_validate(state["worker_decisions"][-1])
-            if state.get("worker_decisions")
-            else None
-        )
         if state["conversation_status"] == AnalysisConversationStatus.RESOLVED.value:
             summary = (
                 last_result.get("dialogue_summary")
@@ -371,36 +373,6 @@ def build_analysis_agent_graph(
                 "last_support_index": last_result.get("last_support_index"),
             }
 
-        if (
-            state["conversation_status"] == AnalysisConversationStatus.NORMAL.value
-            and latest_worker_decision
-            and latest_worker_decision.action.lower() == "resume_monitoring"
-        ):
-            return {
-                "current_reasons": [],
-                "needs_escalation": False,
-                "paused": False,
-                "conversation_status": AnalysisConversationStatus.NORMAL.value,
-                "dialogue_category": last_result.get("dialogue_category", ""),
-                "dialogue_intent": last_result.get("dialogue_intent", ""),
-                "dialogue_summary": (
-                    "Worker review is complete. Continue monitoring the next user turn."
-                ),
-                "possible_next_steps": ["Resume normal monitoring on the next user message."],
-                "recommended_tone": last_result.get(
-                    "recommended_tone", policy.default_output_tone.value
-                ),
-                "suggested_constraints": [],
-                "suggested_worker_instruction": None,
-                "worker_package": None,
-                "verification_evidence": last_result.get("verification_evidence", []),
-                "last_user_message": latest_user,
-                "last_support_message": last_result.get("last_support_message"),
-                "current_reason_events": [],
-                "last_user_index": last_result.get("last_user_index"),
-                "last_support_index": last_result.get("last_support_index"),
-            }
-
         return {
             "current_reasons": [],
             "current_reason_events": [],
@@ -409,10 +381,8 @@ def build_analysis_agent_graph(
             "conversation_status": AnalysisConversationStatus.WORKER_REVIEWING.value,
             "dialogue_category": last_result.get("dialogue_category", ""),
             "dialogue_intent": last_result.get("dialogue_intent", ""),
-            "dialogue_summary": (
-                "The support worker is reviewing the conversation "
-                "under the latest worker instructions."
-            ),
+            "dialogue_summary": last_result.get("dialogue_summary")
+            or "The support worker is reviewing the conversation.",
             "possible_next_steps": [
                 "Wait for the revised support reply or the next worker decision."
             ],

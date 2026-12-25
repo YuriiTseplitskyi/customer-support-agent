@@ -3,12 +3,13 @@ from __future__ import annotations
 from types import TracebackType
 from typing import Any
 
+from langchain_core.messages import AIMessage
 from langgraph.checkpoint.sqlite import SqliteSaver
 
 from agents.shared.domain_config import DomainConfig, load_domain_registry
 
 from .config import SupportAgentSettings
-from .contracts import SupportTurnInput, SupportTurnOutput
+from .contracts import MessageHistoryEntry, SupportTurnInput, SupportTurnOutput
 from .graph import build_support_agent_graph
 
 
@@ -79,7 +80,7 @@ class SupportAgentService:
             "conversation_id": turn.conversation_id,
             "domain_key": turn.domain_key,
             "incoming_user_message": turn.user_message,
-            "incoming_worker_instruction": turn.worker_instruction.model_dump()
+            "incoming_worker_instruction": turn.worker_instruction.model_dump(mode="json")
             if turn.worker_instruction
             else None,
             "incoming_user_metadata": turn.user_metadata.model_dump(),
@@ -89,3 +90,21 @@ class SupportAgentService:
             config={"configurable": {"thread_id": turn.conversation_id}},
         )
         return SupportTurnOutput.from_state(result)
+
+    def record_approved_reply(self, conversation_id: str, text: str) -> None:
+        """Add a reply that a support worker approved to what the agent remembers."""
+        config = {"configurable": {"thread_id": conversation_id}}
+        history = list(self.graph.get_state(config).values.get("message_history", []))
+        entry = MessageHistoryEntry(
+            role="assistant", content=text, metadata={"send_target": "user", "approved": True}
+        )
+        self.graph.update_state(
+            config,
+            {
+                "conversation_messages": [AIMessage(content=text)],
+                "message_history": [*history, entry.model_dump()],
+                "draft_message": None,
+                "pending_review": False,
+            },
+            as_node="finalize_turn",
+        )

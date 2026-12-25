@@ -15,10 +15,8 @@ class DefaultInstructionPolicy(BaseModel):
 
 
 class ThresholdPolicy(BaseModel):
-    escalate_after_support_replies_on_same_issue: int = 3
     escalate_after_repeated_clarifying_questions: int = 5
     escalate_after_total_turns_without_resolution: int = 12
-    watch_after_support_replies_on_same_issue: int = 2
     watch_after_repeated_clarifying_questions: int = 3
     watch_after_total_turns_without_resolution: int = 8
     confusing_message_word_count: int = 220

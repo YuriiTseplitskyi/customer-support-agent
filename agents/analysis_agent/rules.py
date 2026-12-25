@@ -26,6 +26,12 @@ _POSITIVE_ACKNOWLEDGEMENT_MARKERS = (
     "thanks",
 )
 
+# "Please send the receipt, thanks" is polite, not solved.
+_STILL_OPEN_PATTERN = re.compile(
+    r"\?|\b(still|again|but|not|cannot|can't|cant|unable|blocked|wrong|error|failed"
+    r"|please|need|want|can you|could you)\b"
+)
+
 _REPEATED_COMPLAINT_CONTEXT_MARKERS = (
     "can't",
     "cannot",
@@ -384,9 +390,21 @@ def _is_account_specific_issue(text: str, policy: AnalysisPolicy) -> bool:
     return bool(_contains_any(text, policy.patterns.account_specific_issue_markers))
 
 
+def _asks_for_more(text: str) -> bool:
+    return bool(_STILL_OPEN_PATTERN.search(normalize_text(text)))
+
+
+def _confirms_resolution(text: str, policy: AnalysisPolicy) -> bool:
+    if _asks_for_more(text):
+        return False
+    return bool(
+        _contains_any(text, policy.patterns.user_resolution_phrases)
+    ) or _is_positive_acknowledgement(text)
+
+
 def _is_positive_acknowledgement(text: str) -> bool:
     normalized = normalize_text(text)
-    if not normalized or "?" in normalized:
+    if not normalized or _asks_for_more(text):
         return False
     return any(marker in normalized for marker in _POSITIVE_ACKNOWLEDGEMENT_MARKERS)
 
@@ -647,6 +665,8 @@ def _support_tool_evidence(
 
     for item in snapshot.last_tool_results:
         record = item.model_dump()
+        if item.tool_name == "read_policy_files" and item.result_count:
+            record["source"] = "policies"
         evidence_records.append(record)
         if item.query:
             queries.append(item.query)
@@ -762,9 +782,8 @@ def evaluate_rules(
         1 for message in support_messages if _is_clarifying_question(message.content, policy)
     )
     total_turn_count = len(visible_messages)
-    explicit_resolution = _contains_any(
-        latest_user_message, policy.patterns.user_resolution_phrases
-    ) or _is_positive_acknowledgement(latest_user_message)
+    fraud_risk = detect_possible_user_fraud(latest_user_message)
+    explicit_resolution = _confirms_resolution(latest_user_message, policy)
     follow_through_resolution = _is_follow_through_resolved(dialogue)
     factual_claim = _has_factual_claim(latest_support_message, policy)
     policy_guidance = _has_policy_guidance(latest_support_message, policy)
@@ -774,7 +793,7 @@ def evaluate_rules(
     verification_evidence = list(support_evidence_records)
     independent_evidence: list[dict[str, Any]] = []
 
-    if explicit_resolution or follow_through_resolution:
+    if (explicit_resolution or follow_through_resolution) and not fraud_risk:
         if policy.require_worker_confirmation_on_resolution:
             reasons.append(
                 AnalysisReason(
@@ -800,7 +819,6 @@ def evaluate_rules(
     explicit_dissatisfaction = _contains_any(
         latest_user_message, policy.patterns.explicit_dissatisfaction_phrases
     )
-    fraud_risk = detect_possible_user_fraud(latest_user_message)
     repeated_complaints = _repeated_complaint_evidence(latest_user_message, policy)
     repeated_explanation_loop = _repeated_explanation_loop_evidence(dialogue)
     internal_details = _contains_any(
@@ -973,8 +991,11 @@ def evaluate_rules(
     account_specific_issue = _is_account_specific_issue(
         snapshot.active_user_issue or latest_user_message, policy
     )
+    # A held draft is not in the dialogue, so there may be no new reply to judge.
+    has_new_reply = bool(visible_messages) and visible_messages[-1].role == "assistant"
     if (
         account_specific_issue
+        and has_new_reply
         and not support_has_evidence
         and not _is_clarifying_question(latest_support_message, policy)
         and not factual_claim
@@ -1199,5 +1220,5 @@ def build_worker_package(
         "possible_next_steps": possible_next_steps,
         "recommended_tone": recommended_tone.value,
         "suggested_constraints": suggested_constraints,
-        "suggested_worker_instruction": suggested_instruction.model_dump(),
+        "suggested_worker_instruction": suggested_instruction.model_dump(mode="json"),
     }
