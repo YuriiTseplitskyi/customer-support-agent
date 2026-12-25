@@ -100,6 +100,7 @@ def build_support_agent_graph(
         or ChatOpenAI(
             model=settings.openai_model,
             temperature=settings.temperature,
+            reasoning_effort=settings.reasoning_effort,
             timeout=settings.llm_timeout_seconds,
             max_retries=settings.llm_max_retries,
         )

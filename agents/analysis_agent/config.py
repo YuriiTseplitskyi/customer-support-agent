@@ -5,7 +5,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, Field
 
-from agents.shared import load_project_env
+from agents.shared import load_project_env, optional_env
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -19,8 +19,10 @@ class AnalysisAgentSettings(BaseModel):
     data_search_limit: int = Field(default=3, ge=1, le=20)
     knowledge_search_limit: int = Field(default=1, ge=1, le=5)
     llm_classification_enabled: bool = False
-    openai_model: str = Field(default="gpt-4.1-mini")
-    temperature: float = Field(default=0.0, ge=0.0, le=1.0)
+    openai_model: str = Field(default="gpt-6-luna")
+    # gpt-6-luna calls tools in Chat Completions only without reasoning.
+    reasoning_effort: str | None = "none"
+    temperature: float | None = Field(default=None, ge=0.0, le=1.0)
     llm_timeout_seconds: float = Field(default=60, gt=0)
     llm_max_retries: int = Field(default=1, ge=0)
 
@@ -42,8 +44,9 @@ class AnalysisAgentSettings(BaseModel):
             if checkpoint
             else PROJECT_ROOT / ".langgraph" / "analysis_agent.sqlite",
             llm_classification_enabled=classification_enabled.lower() not in {"0", "false", "no"},
-            openai_model=os.getenv("ANALYSIS_AGENT_MODEL", "gpt-4.1-mini"),
-            temperature=float(os.getenv("ANALYSIS_AGENT_TEMPERATURE", "0.0")),
+            openai_model=os.getenv("ANALYSIS_AGENT_MODEL", "gpt-6-luna"),
+            reasoning_effort=optional_env("ANALYSIS_AGENT_REASONING_EFFORT", "none"),
+            temperature=optional_env("ANALYSIS_AGENT_TEMPERATURE"),
             llm_timeout_seconds=float(os.getenv("LLM_TIMEOUT_SECONDS", "60")),
             llm_max_retries=int(os.getenv("LLM_MAX_RETRIES", "1")),
         )

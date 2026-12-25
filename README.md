@@ -87,7 +87,7 @@ python -m api --scripted         # http://localhost:8000, no key needed
 ```
 
 With an LLM: copy `.env.example` to `.env`, set `OPENAI_API_KEY` and start `python -m api`. Every message then makes paid
-calls. The model is set by `SUPPORT_AGENT_MODEL`.
+calls. The model is set by `SUPPORT_AGENT_MODEL` and is `gpt-6-luna` by default.
 
 **In the scripted mode no LLM is called.** The replies come from `demo/offline_model.py`, which picks one of a few topics by
 keywords; the tools, the reply filter, the rules and the hand-over are the real ones. It shows how the system works, not how
@@ -235,6 +235,7 @@ with a test:
 - The pause during a hand-over was only a disabled input field; the orchestrator now enforces it.
 - The summary was lost during a worker review; an escalation already handled still produced an empty worker package.
 - Saved state held a type that LangGraph will refuse to load; `.env` files of parent folders were read.
+- The models set by default were shut down by the provider or about to be.
 - The original version pins no longer installed a working set of packages.
 - After a failed call of the model the agent kept the message, so sending it again doubled it in its memory.
 - A conversation could be read while it was half written, and two requests at once could overwrite each other.

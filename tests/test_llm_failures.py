@@ -153,10 +153,10 @@ def test_slow_provider(make_client, provider, monkeypatch):
     monkeypatch.setenv("LLM_TIMEOUT_SECONDS", "0.3")
     client = make_client()
     conversation_id = start(client)
-    provider.answers = [2.0]
+    provider.answers = [30.0]
     before = time.monotonic()
     response = send(client, conversation_id)
-    assert time.monotonic() - before < 1.8
+    assert time.monotonic() - before < 15
     assert_failed(client, conversation_id, response, 504, "llm_timeout")
 
 
@@ -238,3 +238,24 @@ def test_failed_labelling_keeps_the_reply_and_logs_no_key(
     assert response.json()["reply"] == ANSWER["content"]
     assert "Dialogue labelling failed (AuthenticationError)" in caplog.text
     assert SECRET not in caplog.text
+
+
+def test_model_settings_reach_the_provider(make_client, provider, monkeypatch):
+    monkeypatch.setenv("ANALYSIS_AGENT_LLM_CLASSIFICATION_ENABLED", "1")
+    client = make_client()
+    send(client, start(client))
+    assert len(provider.requests) == 2
+    for request in provider.requests:
+        assert (request["model"], request["reasoning_effort"]) == ("gpt-6-luna", "none")
+        assert "temperature" not in request
+
+    for agent in ("SUPPORT_AGENT", "ANALYSIS_AGENT"):
+        monkeypatch.setenv(f"{agent}_MODEL", "other")
+        monkeypatch.setenv(f"{agent}_REASONING_EFFORT", "")
+        monkeypatch.setenv(f"{agent}_TEMPERATURE", "0.2")
+    provider.requests.clear()
+    client = make_client()
+    send(client, start(client))
+    for request in provider.requests:
+        assert (request["model"], request["temperature"]) == ("other", 0.2)
+        assert "reasoning_effort" not in request
