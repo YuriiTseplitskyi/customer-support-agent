@@ -70,6 +70,8 @@ tests/                   offline tests
 Python 3.12.
 
 ```bash
+git clone https://github.com/YuriiTseplitskyi/customer-support-agent.git
+cd customer-support-agent
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
