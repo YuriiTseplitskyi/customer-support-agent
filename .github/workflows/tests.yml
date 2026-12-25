@@ -22,3 +22,21 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPPORT_AGENT_MODE: scripted
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker compose up --build --wait --wait-timeout 120
+      - name: Ask the API a question
+        run: |
+          id=$(curl -sf localhost:8000/conversations -H 'Content-Type: application/json' \
+            -d '{"customer_name": "Jane Miller"}' | jq -r .conversation_id)
+          curl -sf "localhost:8000/conversations/$id/messages" -H 'Content-Type: application/json' \
+            -d '{"text": "I paid but my son has no access."}' | jq -e '.reply | contains("84.10 USD")'
+          curl -sf localhost:8501/_stcore/health
+      - if: failure()
+        run: docker compose logs
