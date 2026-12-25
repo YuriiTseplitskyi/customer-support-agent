@@ -269,6 +269,12 @@ def test_bad_instruction_is_refused(client, body):
     assert error_code(response) == "invalid_request"
 
 
+@pytest.mark.parametrize("content", [b"a" * 1_000_001, iter([b"{}"])])
+def test_body_that_is_too_large_or_of_unknown_length(client, content):
+    response = client.post("/conversations", content=content)
+    assert (response.status_code, error_code(response)) == (413, "body_too_large")
+
+
 def test_message_length_limit(tmp_path):
     desk = build_scripted_desk(
         OfflineChatModel(), conversations_dir=tmp_path / "c", checkpoints_dir=tmp_path / "g"

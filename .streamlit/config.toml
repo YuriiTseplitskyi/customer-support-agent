@@ -1,0 +1,6 @@
+[server]
+# The UI has no login. The container sets its own address and is published on localhost only.
+address = "localhost"
+
+[browser]
+gatherUsageStats = false

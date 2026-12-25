@@ -34,6 +34,8 @@ from .schemas import (
 
 logger = logging.getLogger("support_api")
 
+MAX_BODY_BYTES = 1_000_000
+
 STATUS_BY_CODE = {
     "unauthorized": 401,
     "conversation_not_found": 404,
@@ -41,6 +43,7 @@ STATUS_BY_CODE = {
     "conversation_busy": 409,
     "conversation_too_long": 409,
     "not_waiting": 409,
+    "body_too_large": 413,
     "no_draft": 409,
     "message_too_long": 422,
     "llm_key_missing": 503,
@@ -77,10 +80,22 @@ def _errors(*codes: int) -> dict:
     return {code: {"model": ErrorBody} for code in codes}
 
 
+def _body_is_too_large(request: Request) -> bool:
+    if "transfer-encoding" in request.headers:
+        return True  # The size is not known before the body is read.
+    return int(request.headers.get("content-length", 0)) > MAX_BODY_BYTES
+
+
 def _add_error_handlers(app: FastAPI) -> None:
     @app.middleware("http")
     async def hide_unexpected_errors(request: Request, call_next):
         try:
+            if _body_is_too_large(request):
+                return _error(
+                    STATUS_BY_CODE["body_too_large"],
+                    "body_too_large",
+                    f"Send a body of a known length, at most {MAX_BODY_BYTES} bytes.",
+                )
             return await call_next(request)
         except Exception as error:
             # The text of an error can hold customer data or a part of a key, so it is not logged.

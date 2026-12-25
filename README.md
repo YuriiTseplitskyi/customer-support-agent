@@ -156,6 +156,7 @@ Errors have one shape, `{"error": {"code": "...", "message": "..."}}`:
 | 401 | `unauthorized` |
 | 404 | `conversation_not_found` |
 | 409 | `conversation_paused`, `conversation_busy` (another request for it is running), `conversation_too_long`, `not_waiting`, `no_draft` |
+| 413 | `body_too_large` (over 1 MB) |
 | 422 | `invalid_request`, `message_too_long` |
 | 502, 503, 504 | `llm_key_missing`, `llm_key_rejected`, `llm_rate_limited`, `llm_model_not_found`, `llm_unreachable`, `llm_failed`, `llm_timeout` |
 
@@ -168,7 +169,7 @@ The API listens on localhost only (`--host` changes it). Defaults, set in `.env`
 ### UI
 
 ```bash
-streamlit run app.py             # http://localhost:8501
+streamlit run app.py             # http://localhost:8501, this computer only
 ```
 
 It works on the same conversations as the API. Without a key, set `SUPPORT_AGENT_MODE=scripted` in `.env`.
