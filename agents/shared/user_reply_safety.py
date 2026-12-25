@@ -68,6 +68,9 @@ _TOKEN_REPLACEMENTS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"\bENR\d+\b", re.IGNORECASE), "the enrollment"),
     (re.compile(r"\bLES\d+\b", re.IGNORECASE), "the lesson"),
     (re.compile(r"\bCOURSE\d+\b", re.IGNORECASE), "the course"),
+    (re.compile(r"\bRF\d+\b", re.IGNORECASE), "the refund"),
+    (re.compile(r"\bTKT\d+\b", re.IGNORECASE), "the ticket"),
+    (re.compile(r"\bAT\d+\b", re.IGNORECASE), "the attendance record"),
 ]
 
 

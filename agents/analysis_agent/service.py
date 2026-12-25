@@ -6,9 +6,9 @@ from typing import Any
 
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
-from langgraph.checkpoint.sqlite import SqliteSaver
 
 from agents.shared import load_analysis_policy, load_domain_registry
+from agents.shared.checkpoints import open_checkpoints
 
 from .config import AnalysisAgentSettings
 from .contracts import (
@@ -31,8 +31,6 @@ def _build_issue_classifier(settings: AnalysisAgentSettings) -> Any | None:
     if not settings.llm_classification_enabled:
         return None
 
-    model = ChatOpenAI(model=settings.openai_model, temperature=settings.temperature)
-    structured_model = model.with_structured_output(DialogueLabelChoice)
     system_prompt = build_issue_classification_system_prompt()
 
     def classify(
@@ -50,6 +48,14 @@ def _build_issue_classifier(settings: AnalysisAgentSettings) -> Any | None:
             active_issue,
         )
         try:
+            model = ChatOpenAI(
+                model=settings.openai_model,
+                temperature=settings.temperature,
+                reasoning_effort=settings.reasoning_effort,
+                timeout=settings.llm_timeout_seconds,
+                max_retries=settings.llm_max_retries,
+            )
+            structured_model = model.with_structured_output(DialogueLabelChoice)
             response = structured_model.invoke(
                 [
                     SystemMessage(content=system_prompt),
@@ -64,8 +70,11 @@ def _build_issue_classifier(settings: AnalysisAgentSettings) -> Any | None:
                     ),
                 ]
             )
-        except Exception:
-            logger.warning("Dialogue labelling failed, using the general label.", exc_info=True)
+        except Exception as error:
+            # The text of a provider error can hold a part of the key, so only the type is logged.
+            logger.warning(
+                "Dialogue labelling failed (%s), using the general label.", type(error).__name__
+            )
             return "general", "general_support_request"
         return response.category, response.intent
 
@@ -97,7 +106,7 @@ class AnalysisAgentService:
             config_path=resolved_settings.analysis_policy_path,
         )
         domain_config = domain_registry.get(resolved_settings.default_domain_key)
-        checkpoint_manager = SqliteSaver.from_conn_string(str(resolved_settings.checkpoint_path))
+        checkpoint_manager = open_checkpoints(resolved_settings.checkpoint_path)
         checkpointer = checkpoint_manager.__enter__()
         issue_classifier = _build_issue_classifier(resolved_settings)
         graph = build_analysis_agent_graph(

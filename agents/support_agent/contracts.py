@@ -6,6 +6,18 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 
+class AgentReplyError(RuntimeError):
+    """The model gave no complete reply."""
+
+
+class MissingKeyError(RuntimeError):
+    """The model needs a key and none is set."""
+
+
+class TurnTimeoutError(RuntimeError):
+    """The time for one turn is over."""
+
+
 class Tone(str, Enum):
     FRIENDLY_AND_CALM = "friendly_and_calm"
     FORMAL = "formal"

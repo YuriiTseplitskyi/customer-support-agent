@@ -2,6 +2,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
+
+from app_core.errors import as_llm_error
 
 from .contracts import SupportTurnInput, UserMetadata, WorkerInstruction
 from .service import SupportAgentService
@@ -38,8 +41,14 @@ def main() -> None:
         user_metadata=UserMetadata(display_name=args.user_name),
     )
 
-    with SupportAgentService.from_env() as service:
-        result = service.invoke(turn)
+    try:
+        with SupportAgentService.from_env() as service:
+            result = service.invoke(turn)
+    except Exception as error:
+        llm_error = as_llm_error(error)
+        if llm_error is None:
+            raise
+        sys.exit(str(llm_error))
 
     print(result.model_dump_json(indent=2))
 

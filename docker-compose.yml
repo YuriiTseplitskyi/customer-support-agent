@@ -1,8 +1,42 @@
+x-app: &app
+  build: .
+  image: customer-support-agent
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    # Also read from .env. "scripted" needs no key.
+    SUPPORT_AGENT_MODE: ${SUPPORT_AGENT_MODE:-openai}
+  volumes:
+    # The API and the UI work on the same conversations.
+    - conversations:/app/.app_state
+    - agent-memory:/app/.langgraph
+  restart: unless-stopped
+
 services:
-  support-desk:
-    build: .
+  api:
+    <<: *app
+    command: ["python", "-m", "api", "--host", "0.0.0.0"]
     ports:
-      - "8501:8501"
-    env_file:
-      - .env
-    restart: unless-stopped
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+
+  ui:
+    <<: *app
+    ports:
+      - "127.0.0.1:8501:8501"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+
+volumes:
+  conversations:
+  agent-memory:

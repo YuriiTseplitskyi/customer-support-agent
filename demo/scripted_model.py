@@ -48,6 +48,11 @@ class ScriptedChatModel(BaseChatModel):
         self.tool_names = [tool.name for tool in tools]
         return self
 
+    def _next_step(self, messages: list[BaseMessage]) -> CallTool | Say:
+        if not self.script:
+            raise RuntimeError("The script has no step left for this call.")
+        return self.script.pop(0)
+
     def _generate(
         self,
         messages: list[BaseMessage],
@@ -56,9 +61,7 @@ class ScriptedChatModel(BaseChatModel):
         **kwargs: Any,
     ) -> ChatResult:
         self.prompts.append(list(messages))
-        if not self.script:
-            raise RuntimeError("The script has no step left for this call.")
-        step = self.script.pop(0)
+        step = self._next_step(messages)
         if isinstance(step, CallTool):
             if step.name not in self.tool_names:
                 raise ValueError(f"The agent has no tool named {step.name}.")
