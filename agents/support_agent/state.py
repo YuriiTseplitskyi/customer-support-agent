@@ -5,7 +5,6 @@ from typing import Annotated, Any, Literal, TypedDict
 from langchain_core.messages import AnyMessage
 from langgraph.graph.message import add_messages
 
-
 SendTarget = Literal["user", "support_worker"]
 
 

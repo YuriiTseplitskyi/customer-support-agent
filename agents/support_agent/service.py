@@ -27,7 +27,9 @@ class SupportAgentService:
         self._checkpoint_manager = checkpoint_manager
 
     @classmethod
-    def from_env(cls, settings: SupportAgentSettings | None = None, model: Any | None = None) -> "SupportAgentService":
+    def from_env(
+        cls, settings: SupportAgentSettings | None = None, model: Any | None = None
+    ) -> "SupportAgentService":
         resolved_settings = settings or SupportAgentSettings.from_env()
         resolved_settings.ensure_runtime_dirs()
         registry = load_domain_registry(
@@ -69,14 +71,17 @@ class SupportAgentService:
     def invoke(self, turn: SupportTurnInput) -> SupportTurnOutput:
         if turn.domain_key != self.domain_config.key:
             raise ValueError(
-                f"Service is configured for domain '{self.domain_config.key}', got '{turn.domain_key}'."
+                f"Service is configured for domain '{self.domain_config.key}', "
+                f"got '{turn.domain_key}'."
             )
 
         state_input = {
             "conversation_id": turn.conversation_id,
             "domain_key": turn.domain_key,
             "incoming_user_message": turn.user_message,
-            "incoming_worker_instruction": turn.worker_instruction.model_dump() if turn.worker_instruction else None,
+            "incoming_worker_instruction": turn.worker_instruction.model_dump()
+            if turn.worker_instruction
+            else None,
             "incoming_user_metadata": turn.user_metadata.model_dump(),
         }
         result = self.graph.invoke(

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import re
 
-
 _EMAIL_PATTERN = re.compile(r"\b[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[A-Za-z]{2,}\b")
 _PHONE_PATTERN = re.compile(
     r"(?<!\w)(?:\+?\d[\d().\-\s]{6,}\d|\(\d{3}\)\s*\d{3}[-.\s]?\d{4})(?!\w)"
@@ -81,7 +80,12 @@ def sanitize_user_reply(text: str) -> str:
     for pattern, replacement in _TOKEN_REPLACEMENTS:
         sanitized = pattern.sub(replacement, sanitized)
 
-    sanitized = re.sub(r"\b(account|guardian|student|subscription|payment|invoice|username|email|phone)\s+ID\b", r"\1", sanitized, flags=re.IGNORECASE)
+    sanitized = re.sub(
+        r"\b(account|guardian|student|subscription|payment|invoice|username|email|phone)\s+ID\b",
+        r"\1",
+        sanitized,
+        flags=re.IGNORECASE,
+    )
     sanitized = re.sub(r"\(\s*,\s*", "(", sanitized)
     sanitized = re.sub(r"\s{2,}", " ", sanitized)
     sanitized = re.sub(r"\s+([,.)])", r"\1", sanitized)

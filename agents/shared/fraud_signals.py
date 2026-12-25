@@ -4,7 +4,6 @@ import re
 
 from .repositories import normalize_text
 
-
 _FRAUD_SIGNAL_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(
         r"\b(skip|bypass|avoid)\b[^.!?\n]{0,40}\b(verification|identity check|security check|approval)\b",

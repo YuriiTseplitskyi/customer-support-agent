@@ -3,9 +3,14 @@ from __future__ import annotations
 from collections.abc import Callable
 from datetime import UTC, datetime
 
-from agents.analysis_agent.contracts import AnalysisTurnInput, DialogueMessage, SupportAgentSnapshot, WorkerDecision
-from agents.shared.user_reply_safety import sanitize_user_reply
+from agents.analysis_agent.contracts import (
+    AnalysisTurnInput,
+    DialogueMessage,
+    SupportAgentSnapshot,
+    WorkerDecision,
+)
 from agents.analysis_agent.service import AnalysisAgentService
+from agents.shared.user_reply_safety import sanitize_user_reply
 from agents.support_agent.contracts import SupportTurnInput, UserMetadata, WorkerInstruction
 from agents.support_agent.service import SupportAgentService
 
@@ -18,7 +23,9 @@ class AppOrchestrator:
         store: ConversationStore,
         *,
         support_service_factory: Callable[[], SupportAgentService] = SupportAgentService.from_env,
-        analysis_service_factory: Callable[[], AnalysisAgentService] = AnalysisAgentService.from_env,
+        analysis_service_factory: Callable[
+            [], AnalysisAgentService
+        ] = AnalysisAgentService.from_env,
     ):
         self.store = store
         self._support_service = support_service_factory
@@ -67,14 +74,18 @@ class AppOrchestrator:
 
         record.analysis_result = analysis_output.model_dump(mode="json")
         record.worker_package = (
-            analysis_output.worker_package.model_dump(mode="json") if analysis_output.worker_package else None
+            analysis_output.worker_package.model_dump(mode="json")
+            if analysis_output.worker_package
+            else None
         )
         if analysis_output.needs_escalation:
             record.pending_review = False
             record.pending_draft = None
         return self.store.save(record)
 
-    def run_worker_instruction(self, conversation_id: str, instruction: WorkerInstruction) -> ConversationRecord:
+    def run_worker_instruction(
+        self, conversation_id: str, instruction: WorkerInstruction
+    ) -> ConversationRecord:
         record = self.store.get(conversation_id)
         opened_decision = WorkerDecision(action="opened", notes=["Support worker started review."])
 
@@ -84,13 +95,17 @@ class AppOrchestrator:
                     conversation_id=record.conversation_id,
                     domain_key=record.domain_key,
                     full_dialogue_snapshot=record.messages,
-                    support_agent_state=SupportAgentSnapshot.model_validate(record.support_state or {}),
+                    support_agent_state=SupportAgentSnapshot.model_validate(
+                        record.support_state or {}
+                    ),
                     worker_decision_update=opened_decision,
                 )
             )
             record.analysis_result = analysis_output.model_dump(mode="json")
             record.worker_package = (
-                analysis_output.worker_package.model_dump(mode="json") if analysis_output.worker_package else None
+                analysis_output.worker_package.model_dump(mode="json")
+                if analysis_output.worker_package
+                else None
             )
 
         record.worker_decisions.append(opened_decision.model_dump(mode="json"))
@@ -126,7 +141,9 @@ class AppOrchestrator:
             note="Support worker sent a revised reply directly to the user.",
         )
 
-    def approve_pending_draft(self, conversation_id: str, draft_text: str | None = None) -> ConversationRecord:
+    def approve_pending_draft(
+        self, conversation_id: str, draft_text: str | None = None
+    ) -> ConversationRecord:
         record = self.store.get(conversation_id)
         if not record.pending_draft:
             return record
@@ -145,7 +162,9 @@ class AppOrchestrator:
             note="Support worker approved a support-agent draft and sent it to the user.",
         )
 
-    def mark_resolved(self, conversation_id: str, notes: list[str] | None = None) -> ConversationRecord:
+    def mark_resolved(
+        self, conversation_id: str, notes: list[str] | None = None
+    ) -> ConversationRecord:
         record = self.store.get(conversation_id)
         resolved_decision = WorkerDecision(
             action="resolved",
@@ -159,7 +178,9 @@ class AppOrchestrator:
                     conversation_id=record.conversation_id,
                     domain_key=record.domain_key,
                     full_dialogue_snapshot=record.messages,
-                    support_agent_state=SupportAgentSnapshot.model_validate(record.support_state or {}),
+                    support_agent_state=SupportAgentSnapshot.model_validate(
+                        record.support_state or {}
+                    ),
                     worker_decision_update=resolved_decision,
                 )
             )
@@ -198,7 +219,9 @@ class AppOrchestrator:
                     conversation_id=record.conversation_id,
                     domain_key=record.domain_key,
                     full_dialogue_snapshot=record.messages,
-                    support_agent_state=SupportAgentSnapshot.model_validate(record.support_state or {}),
+                    support_agent_state=SupportAgentSnapshot.model_validate(
+                        record.support_state or {}
+                    ),
                     worker_decision_update=resume_decision,
                 )
             )

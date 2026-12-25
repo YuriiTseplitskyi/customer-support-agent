@@ -10,7 +10,9 @@ target-version = "py312"
 select = ["E", "F", "I", "B", "W"]
 
 [tool.ruff.lint.per-file-ignores]
-# Prompt texts and the wording of the rules are kept on one line.
+# Prompt texts, patterns and the wording of the rules are kept on one line.
 "agents/support_agent/prompts.py" = ["E501"]
 "agents/analysis_agent/prompts.py" = ["E501"]
 "agents/analysis_agent/rules.py" = ["E501"]
+"agents/shared/fraud_signals.py" = ["E501"]
+"agents/shared/retrieval_tools.py" = ["E501"]

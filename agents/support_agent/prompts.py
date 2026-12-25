@@ -4,7 +4,6 @@ from typing import Any
 
 from .contracts import Tone, WorkerInstruction
 
-
 TONE_GUIDANCE = {
     Tone.FORMAL: "Use a formal, clear, and professional support tone.",
     Tone.FRIENDLY_AND_CALM: "Use a friendly, calm, and reassuring support tone.",
@@ -91,7 +90,8 @@ def build_system_prompt(
         domain_context.strip(),
         TONE_GUIDANCE[resolved_tone],
         f"Active user issue: {state.get('active_user_issue') or 'unknown'}",
-        "Known user context (never reveal raw values to the customer):\n" + _format_identifiers(identifiers),
+        "Known user context (never reveal raw values to the customer):\n"
+        + _format_identifiers(identifiers),
         _format_worker_instruction(instruction),
         "Available retrieval scope:\n" + tooling_overview.strip(),
     ]

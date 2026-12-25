@@ -14,7 +14,9 @@ def render_user_view(orchestrator: AppOrchestrator, record: ConversationRecord) 
 
     blocked = record.pending_review or record.status in {"waiting_for_worker", "worker_reviewing"}
     if record.pending_review:
-        st.info("Support worker review is in progress. The draft has not been sent to the user yet.")
+        st.info(
+            "Support worker review is in progress. The draft has not been sent to the user yet."
+        )
     elif record.status in {"waiting_for_worker", "worker_reviewing"}:
         st.info("This conversation is paused while the support worker reviews the escalation.")
 

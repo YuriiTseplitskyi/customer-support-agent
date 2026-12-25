@@ -17,10 +17,7 @@ def _select_conversation(conversations: list[ConversationRecord]) -> Conversatio
     st.markdown("## Dialogues")
     with st.container(key="conversation-list"):
         for record in conversations:
-            label = (
-                f"{record.conversation_id}\n"
-                f"{record.user_display_name}"
-            )
+            label = f"{record.conversation_id}\n{record.user_display_name}"
             button_type = "primary" if record.conversation_id == current else "secondary"
             if st.button(
                 label,

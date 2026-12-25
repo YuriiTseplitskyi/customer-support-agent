@@ -7,7 +7,6 @@ from pydantic import BaseModel, Field
 
 from agents.shared import load_project_env
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -31,9 +30,15 @@ class AnalysisAgentSettings(BaseModel):
         policy_path = os.getenv("ANALYSIS_AGENT_RULES_CONFIG")
         classification_enabled = os.getenv("ANALYSIS_AGENT_LLM_CLASSIFICATION_ENABLED", "1")
         return cls(
-            domain_config_path=Path(domain_config) if domain_config else PROJECT_ROOT / "domains.yaml",
-            analysis_policy_path=Path(policy_path) if policy_path else PROJECT_ROOT / "analysis_rules.yaml",
-            checkpoint_path=Path(checkpoint) if checkpoint else PROJECT_ROOT / ".langgraph" / "analysis_agent.sqlite",
+            domain_config_path=Path(domain_config)
+            if domain_config
+            else PROJECT_ROOT / "domains.yaml",
+            analysis_policy_path=Path(policy_path)
+            if policy_path
+            else PROJECT_ROOT / "analysis_rules.yaml",
+            checkpoint_path=Path(checkpoint)
+            if checkpoint
+            else PROJECT_ROOT / ".langgraph" / "analysis_agent.sqlite",
             llm_classification_enabled=classification_enabled.lower() not in {"0", "false", "no"},
             openai_model=os.getenv("ANALYSIS_AGENT_MODEL", "gpt-4.1-mini"),
             temperature=float(os.getenv("ANALYSIS_AGENT_TEMPERATURE", "0.0")),

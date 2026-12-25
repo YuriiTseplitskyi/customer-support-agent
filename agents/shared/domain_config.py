@@ -24,7 +24,9 @@ class DomainConfigRegistry(BaseModel):
             raise ValueError(f"Unsupported domain: {domain_key}") from exc
 
 
-def load_domain_registry(*, project_root: Path, config_path: Path | None = None) -> DomainConfigRegistry:
+def load_domain_registry(
+    *, project_root: Path, config_path: Path | None = None
+) -> DomainConfigRegistry:
     resolved_path = config_path or project_root / "domains.yaml"
     raw_payload = yaml.safe_load(resolved_path.read_text(encoding="utf-8")) or {}
     raw_domains = raw_payload.get("domains", {})

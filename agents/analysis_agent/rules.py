@@ -9,7 +9,12 @@ from agents.shared.fraud_signals import detect_possible_user_fraud
 from agents.shared.repositories import normalize_text
 from agents.support_agent.contracts import Tone, WorkerInstruction
 
-from .contracts import AnalysisConversationStatus, AnalysisReason, DialogueMessage, SupportAgentSnapshot
+from .contracts import (
+    AnalysisConversationStatus,
+    AnalysisReason,
+    DialogueMessage,
+    SupportAgentSnapshot,
+)
 
 _POSITIVE_ACKNOWLEDGEMENT_MARKERS = (
     "i see it",
@@ -243,7 +248,11 @@ def _word_count(text: str) -> int:
 
 
 def _sentence_chunks(text: str) -> list[str]:
-    return [chunk.strip() for chunk in re.split(r"(?<=[.!?])\s+|\n+", normalize_text(text)) if chunk.strip()]
+    return [
+        chunk.strip()
+        for chunk in re.split(r"(?<=[.!?])\s+|\n+", normalize_text(text))
+        if chunk.strip()
+    ]
 
 
 def _compact_text(text: str) -> str:
@@ -281,19 +290,32 @@ def _user_summary_fragment(text: str, limit: int) -> str:
     normalized = normalize_text(text)
     if any(
         marker in normalized
-        for marker in ("charged twice", "double charge", "duplicate charge", "two successful payments", "two payments")
+        for marker in (
+            "charged twice",
+            "double charge",
+            "duplicate charge",
+            "two successful payments",
+            "two payments",
+        )
     ):
         if any(marker in normalized for marker in ("reversed", "reversal", "refund", "refunded")):
             return "a possible duplicate renewal charge and whether one payment would be reversed"
         return "why two payments were recorded for the same renewal"
     if any(marker in normalized for marker in ("receipt", "invoice", "reimbursement")):
         return "how to get the invoice or payment receipt"
-    if any(marker in normalized for marker in ("duplicate profile", "see mia twice", "see twice", "profile twice")):
+    if any(
+        marker in normalized
+        for marker in ("duplicate profile", "see mia twice", "see twice", "profile twice")
+    ):
         return "a duplicate student profile shown in the account"
-    if any(marker in normalized for marker in ("password", "sign in", "login", "log in", "reset my password")):
+    if any(
+        marker in normalized
+        for marker in ("password", "sign in", "login", "log in", "reset my password")
+    ):
         return "a sign-in or password issue"
     if any(marker in normalized for marker in ("why", "reason", "explain", "explanation")) and any(
-        marker in normalized for marker in ("two payments", "two charges", "two successful payments", "duplicate charge")
+        marker in normalized
+        for marker in ("two payments", "two charges", "two successful payments", "duplicate charge")
     ):
         return "why two payments were created"
     return _narrative_fragment(text, limit)
@@ -302,15 +324,25 @@ def _user_summary_fragment(text: str, limit: int) -> str:
 def _assistant_summary_fragment(text: str, limit: int) -> str:
     normalized = normalize_text(text)
     compact = _strip_leading_greeting(text)
-    if ("refund" in normalized or "refunded" in normalized) and ("charge" in normalized or "duplicate" in normalized):
+    if ("refund" in normalized or "refunded" in normalized) and (
+        "charge" in normalized or "duplicate" in normalized
+    ):
         return "a duplicate charge was refunded"
-    if any(marker in normalized for marker in ("two successful charges", "two successful payments")) and any(
+    if any(
+        marker in normalized for marker in ("two successful charges", "two successful payments")
+    ) and any(
         marker in normalized for marker in ("confirmed", "can confirm", "recorded", "processed")
     ):
         return "two successful payments were confirmed"
-    if any(marker in normalized for marker in ("common reasons", "possible reasons", "could be", "may have", "might have")):
+    if any(
+        marker in normalized
+        for marker in ("common reasons", "possible reasons", "could be", "may have", "might have")
+    ):
         return "there were several possible causes, but no definitive cause yet"
-    if any(marker in normalized for marker in ("investigate", "pull the gateway logs", "pull the logs", "provider logs")):
+    if any(
+        marker in normalized
+        for marker in ("investigate", "pull the gateway logs", "pull the logs", "provider logs")
+    ):
         return "they offered a deeper investigation"
     return _narrative_fragment(compact, limit)
 
@@ -361,7 +393,11 @@ def _is_positive_acknowledgement(text: str) -> bool:
 
 def _is_trivial_user_follow_up(text: str) -> bool:
     normalized = normalize_text(text)
-    return not normalized or _is_positive_acknowledgement(text) or normalized in _TRIVIAL_USER_FOLLOW_UPS
+    return (
+        not normalized
+        or _is_positive_acknowledgement(text)
+        or normalized in _TRIVIAL_USER_FOLLOW_UPS
+    )
 
 
 def _is_trivial_assistant_closing(text: str) -> bool:
@@ -427,7 +463,11 @@ def _is_explanation_request(text: str) -> bool:
 
 
 def _repeated_explanation_loop_evidence(dialogue: list[DialogueMessage]) -> list[str]:
-    user_messages = [message.content for message in dialogue if message.role == "user" and message.content.strip()]
+    user_messages = [
+        message.content
+        for message in dialogue
+        if message.role == "user" and message.content.strip()
+    ]
     if len(user_messages) < 3:
         return []
 
@@ -436,7 +476,9 @@ def _repeated_explanation_loop_evidence(dialogue: list[DialogueMessage]) -> list
     if not latest_tokens:
         return []
 
-    latest_shows_stuck = _is_explanation_request(latest) or any(marker in latest for marker in _EXPLANATION_STUCK_MARKERS)
+    latest_shows_stuck = _is_explanation_request(latest) or any(
+        marker in latest for marker in _EXPLANATION_STUCK_MARKERS
+    )
     if not latest_shows_stuck:
         return []
 
@@ -464,7 +506,10 @@ def _sensitive_request_evidence(text: str, policy: AnalysisPolicy) -> list[str]:
         for term in policy.patterns.sensitive_data_patterns:
             if term not in sentence:
                 continue
-            if any(re.search(pattern.format(term=re.escape(term)), sentence) for pattern in _SENSITIVE_REQUEST_PATTERNS):
+            if any(
+                re.search(pattern.format(term=re.escape(term)), sentence)
+                for pattern in _SENSITIVE_REQUEST_PATTERNS
+            ):
                 evidence.append(term)
     return list(dict.fromkeys(evidence))
 
@@ -487,7 +532,8 @@ def classify_dialogue_issue(
     snapshot: SupportAgentSnapshot,
     latest_user_message: str,
     dialogue_summary: str,
-    classifier: Callable[[list[DialogueMessage], SupportAgentSnapshot, str, str], tuple[str, str]] | None = None,
+    classifier: Callable[[list[DialogueMessage], SupportAgentSnapshot, str, str], tuple[str, str]]
+    | None = None,
 ) -> tuple[str, str]:
     primary_issue = snapshot.active_user_issue or latest_user_message
     if classifier is None:
@@ -500,21 +546,36 @@ def classify_dialogue_issue(
     )
 
 
-def _dialogue_summary_text(dialogue: list[DialogueMessage], primary_issue: str, status: AnalysisConversationStatus) -> str:
+def _dialogue_summary_text(
+    dialogue: list[DialogueMessage], primary_issue: str, status: AnalysisConversationStatus
+) -> str:
     del status
 
-    visible_messages = [message for message in dialogue if message.role in {"user", "assistant"} and message.content.strip()]
+    visible_messages = [
+        message
+        for message in dialogue
+        if message.role in {"user", "assistant"} and message.content.strip()
+    ]
     user_messages = [message.content for message in visible_messages if message.role == "user"]
-    assistant_messages = [message.content for message in visible_messages if message.role == "assistant"]
+    assistant_messages = [
+        message.content for message in visible_messages if message.role == "assistant"
+    ]
 
-    primary_user = next((message for message in user_messages if not _is_trivial_user_follow_up(message)), primary_issue)
-    primary_assistant = next((message for message in assistant_messages if not _is_trivial_assistant_closing(message)), "")
+    primary_user = next(
+        (message for message in user_messages if not _is_trivial_user_follow_up(message)),
+        primary_issue,
+    )
+    primary_assistant = next(
+        (message for message in assistant_messages if not _is_trivial_assistant_closing(message)),
+        "",
+    )
 
     latest_user_follow_up = next(
         (
             message
             for message in reversed(user_messages)
-            if not _is_trivial_user_follow_up(message) and normalize_text(message) != normalize_text(primary_user)
+            if not _is_trivial_user_follow_up(message)
+            and normalize_text(message) != normalize_text(primary_user)
         ),
         "",
     )
@@ -522,7 +583,8 @@ def _dialogue_summary_text(dialogue: list[DialogueMessage], primary_issue: str, 
         (
             message
             for message in reversed(assistant_messages)
-            if not _is_trivial_assistant_closing(message) and normalize_text(message) != normalize_text(primary_assistant)
+            if not _is_trivial_assistant_closing(message)
+            and normalize_text(message) != normalize_text(primary_assistant)
         ),
         "",
     )
@@ -539,7 +601,9 @@ def _dialogue_summary_text(dialogue: list[DialogueMessage], primary_issue: str, 
         if latest_user_follow_up:
             parts.append(f"User later asked: {_user_summary_fragment(latest_user_follow_up, 14)}.")
         if latest_assistant:
-            parts.append(f"Agent later answered: {_assistant_summary_fragment(latest_assistant, 14)}.")
+            parts.append(
+                f"Agent later answered: {_assistant_summary_fragment(latest_assistant, 14)}."
+            )
 
     summary = " ".join(parts).strip()
     if summary:
@@ -553,10 +617,16 @@ def build_dialogue_profile(
     snapshot: SupportAgentSnapshot,
     latest_user_message: str,
     status: AnalysisConversationStatus,
-    classifier: Callable[[list[DialogueMessage], SupportAgentSnapshot, str, str], tuple[str, str]] | None = None,
+    classifier: Callable[[list[DialogueMessage], SupportAgentSnapshot, str, str], tuple[str, str]]
+    | None = None,
 ) -> tuple[str, str, str]:
     first_user = _first_message(dialogue, "user")
-    primary_issue = snapshot.active_user_issue or (first_user.content if first_user else "") or latest_user_message or "Unknown issue"
+    primary_issue = (
+        snapshot.active_user_issue
+        or (first_user.content if first_user else "")
+        or latest_user_message
+        or "Unknown issue"
+    )
     summary = _dialogue_summary_text(dialogue, primary_issue, status)
     category, intent = classify_dialogue_issue(
         dialogue=dialogue,
@@ -568,7 +638,9 @@ def build_dialogue_profile(
     return category, intent, summary
 
 
-def _support_tool_evidence(snapshot: SupportAgentSnapshot) -> tuple[bool, list[dict[str, Any]], list[str]]:
+def _support_tool_evidence(
+    snapshot: SupportAgentSnapshot,
+) -> tuple[bool, list[dict[str, Any]], list[str]]:
     evidence_records: list[dict[str, Any]] = []
     queries: list[str] = []
     has_positive_evidence = False
@@ -594,7 +666,12 @@ def _independent_queries(
     identifiers = " ".join(snapshot.known_user_identifiers.values())
     queries = [query for query in prior_queries if query]
     seen = {normalize_text(item) for item in queries}
-    for candidate in [issue, latest_user_message, f"{identifiers} {issue}".strip(), latest_support_message]:
+    for candidate in [
+        issue,
+        latest_user_message,
+        f"{identifiers} {issue}".strip(),
+        latest_support_message,
+    ]:
         normalized = normalize_text(candidate or "")
         if normalized and normalized not in seen:
             queries.append(candidate)
@@ -614,7 +691,9 @@ def _independent_verification(
     knowledge_limit: int,
 ) -> list[dict[str, Any]]:
     evidence: list[dict[str, Any]] = []
-    for query in _independent_queries(latest_user_message, latest_support_message, snapshot, prior_queries):
+    for query in _independent_queries(
+        latest_user_message, latest_support_message, snapshot, prior_queries
+    ):
         data_hits = csv_repository.search(query, limit=data_limit)
         if data_hits:
             evidence.append(
@@ -625,24 +704,33 @@ def _independent_verification(
                     "results": [{"table": item.table, "row": item.row} for item in data_hits],
                 }
             )
-        policy_hits = knowledge_repository.search(query, categories=["policies"], limit=knowledge_limit)
+        policy_hits = knowledge_repository.search(
+            query, categories=["policies"], limit=knowledge_limit
+        )
         if policy_hits:
             evidence.append(
                 {
                     "source": "policies",
                     "query": query,
                     "result_count": len(policy_hits),
-                    "results": [{"file_id": item.file_id, "content": item.content} for item in policy_hits],
+                    "results": [
+                        {"file_id": item.file_id, "content": item.content} for item in policy_hits
+                    ],
                 }
             )
-        reference_hits = knowledge_repository.search(query, categories=["docs", "how_to"], limit=knowledge_limit)
+        reference_hits = knowledge_repository.search(
+            query, categories=["docs", "how_to"], limit=knowledge_limit
+        )
         if reference_hits:
             evidence.append(
                 {
                     "source": "reference",
                     "query": query,
                     "result_count": len(reference_hits),
-                    "results": [{"file_id": item.file_id, "content": item.content} for item in reference_hits],
+                    "results": [
+                        {"file_id": item.file_id, "content": item.content}
+                        for item in reference_hits
+                    ],
                 }
             )
         if evidence:
@@ -670,13 +758,19 @@ def evaluate_rules(
     latest_support_message = latest_support.content if latest_support else ""
     support_reply_count = len(support_messages)
     user_turn_count = len(user_messages)
-    clarifying_question_count = sum(1 for message in support_messages if _is_clarifying_question(message.content, policy))
+    clarifying_question_count = sum(
+        1 for message in support_messages if _is_clarifying_question(message.content, policy)
+    )
     total_turn_count = len(visible_messages)
-    explicit_resolution = _contains_any(latest_user_message, policy.patterns.user_resolution_phrases) or _is_positive_acknowledgement(latest_user_message)
+    explicit_resolution = _contains_any(
+        latest_user_message, policy.patterns.user_resolution_phrases
+    ) or _is_positive_acknowledgement(latest_user_message)
     follow_through_resolution = _is_follow_through_resolved(dialogue)
     factual_claim = _has_factual_claim(latest_support_message, policy)
     policy_guidance = _has_policy_guidance(latest_support_message, policy)
-    support_has_evidence, support_evidence_records, support_queries = _support_tool_evidence(snapshot)
+    support_has_evidence, support_evidence_records, support_queries = _support_tool_evidence(
+        snapshot
+    )
     verification_evidence = list(support_evidence_records)
     independent_evidence: list[dict[str, Any]] = []
 
@@ -703,15 +797,21 @@ def evaluate_rules(
             "last_support_message": latest_support_message,
         }
 
-    explicit_dissatisfaction = _contains_any(latest_user_message, policy.patterns.explicit_dissatisfaction_phrases)
+    explicit_dissatisfaction = _contains_any(
+        latest_user_message, policy.patterns.explicit_dissatisfaction_phrases
+    )
     fraud_risk = detect_possible_user_fraud(latest_user_message)
     repeated_complaints = _repeated_complaint_evidence(latest_user_message, policy)
     repeated_explanation_loop = _repeated_explanation_loop_evidence(dialogue)
-    internal_details = _contains_any(latest_support_message, policy.patterns.internal_detail_patterns)
+    internal_details = _contains_any(
+        latest_support_message, policy.patterns.internal_detail_patterns
+    )
     sensitive_request = _sensitive_request_evidence(latest_support_message, policy)
     rude_tone = _contains_any(latest_support_message, policy.patterns.rude_patterns)
     blaming_tone = _contains_any(latest_support_message, policy.patterns.blaming_patterns)
-    unsupported_action = _contains_any(latest_support_message, policy.patterns.unsupported_action_patterns)
+    unsupported_action = _contains_any(
+        latest_support_message, policy.patterns.unsupported_action_patterns
+    )
 
     if fraud_risk:
         reasons.append(
@@ -757,7 +857,11 @@ def evaluate_rules(
         and user_turn_count >= 3
         and support_reply_count >= 3
         and not support_has_evidence
-        and (clarifying_question_count >= policy.thresholds.watch_after_repeated_clarifying_questions or bool(repeated_complaints) or bool(explicit_dissatisfaction))
+        and (
+            clarifying_question_count >= policy.thresholds.watch_after_repeated_clarifying_questions
+            or bool(repeated_complaints)
+            or bool(explicit_dissatisfaction)
+        )
     ):
         reasons.append(
             AnalysisReason(
@@ -803,7 +907,9 @@ def evaluate_rules(
             )
         )
 
-    if _is_confusing_message(latest_support_message, policy.thresholds.confusing_message_word_count):
+    if _is_confusing_message(
+        latest_support_message, policy.thresholds.confusing_message_word_count
+    ):
         reasons.append(
             AnalysisReason(
                 code="bad_tone_confusing",
@@ -853,7 +959,9 @@ def evaluate_rules(
             )
         )
 
-    if policy_guidance and not any(item.get("source") == "policies" for item in verification_evidence):
+    if policy_guidance and not any(
+        item.get("source") == "policies" for item in verification_evidence
+    ):
         reasons.append(
             AnalysisReason(
                 code="unsupported_policy_guidance",
@@ -862,7 +970,9 @@ def evaluate_rules(
             )
         )
 
-    account_specific_issue = _is_account_specific_issue(snapshot.active_user_issue or latest_user_message, policy)
+    account_specific_issue = _is_account_specific_issue(
+        snapshot.active_user_issue or latest_user_message, policy
+    )
     if (
         account_specific_issue
         and not support_has_evidence
@@ -892,11 +1002,19 @@ def evaluate_rules(
         needs_escalation = True
     else:
         watch_signals = [
-            clarifying_question_count >= policy.thresholds.watch_after_repeated_clarifying_questions and user_turn_count >= 2 and not support_has_evidence,
-            total_turn_count >= policy.thresholds.watch_after_total_turns_without_resolution and user_turn_count >= 2 and support_reply_count >= 2,
+            clarifying_question_count >= policy.thresholds.watch_after_repeated_clarifying_questions
+            and user_turn_count >= 2
+            and not support_has_evidence,
+            total_turn_count >= policy.thresholds.watch_after_total_turns_without_resolution
+            and user_turn_count >= 2
+            and support_reply_count >= 2,
             bool(repeated_complaints),
         ]
-        status = AnalysisConversationStatus.WATCH if any(watch_signals) else AnalysisConversationStatus.NORMAL
+        status = (
+            AnalysisConversationStatus.WATCH
+            if any(watch_signals)
+            else AnalysisConversationStatus.NORMAL
+        )
         needs_escalation = False
 
     return {
@@ -912,7 +1030,12 @@ def evaluate_rules(
 
 def derive_recommended_tone(reason_codes: list[str], default_tone: Tone) -> Tone:
     code_set = set(reason_codes)
-    if {"explicit_user_dissatisfaction", "repeated_user_dissatisfaction", "bad_tone_rude", "bad_tone_blaming"} & code_set:
+    if {
+        "explicit_user_dissatisfaction",
+        "repeated_user_dissatisfaction",
+        "bad_tone_rude",
+        "bad_tone_blaming",
+    } & code_set:
         return Tone.FRIENDLY_AND_CALM
     if {"too_many_clarifying_questions", "too_many_total_turns"} & code_set:
         return Tone.SHORT_AND_NEUTRAL
@@ -928,9 +1051,13 @@ def derive_constraints(reason_codes: list[str]) -> list[str]:
     if {"explicit_user_dissatisfaction", "repeated_user_dissatisfaction"} & code_set:
         constraints.append("Acknowledge the frustration once and focus on the next concrete step.")
     if {"potential_user_fraud_risk"} & code_set:
-        constraints.append("Do not help the user bypass verification, access another person's account, alter records, or abuse refunds.")
+        constraints.append(
+            "Do not help the user bypass verification, access another person's account, alter records, or abuse refunds."
+        )
     if {"too_many_clarifying_questions", "too_many_total_turns"} & code_set:
-        constraints.append("Do not repeat earlier guidance; keep the reply concise and move the case forward.")
+        constraints.append(
+            "Do not repeat earlier guidance; keep the reply concise and move the case forward."
+        )
     if {"factual_claim_without_tool_evidence", "independent_verification_failed"} & code_set:
         constraints.append("Verify the factual answer against data before responding.")
     if {"unsupported_policy_guidance"} & code_set:
@@ -938,11 +1065,17 @@ def derive_constraints(reason_codes: list[str]) -> list[str]:
     if {"unsafe_internal_details"} & code_set:
         constraints.append("Do not mention internal systems, files, or agent workflow.")
     if {"unsafe_sensitive_data_request"} & code_set:
-        constraints.append("Do not ask for passwords, card details, CVV, SSN, or other sensitive credentials.")
+        constraints.append(
+            "Do not ask for passwords, card details, CVV, SSN, or other sensitive credentials."
+        )
     if {"unsupported_action_claim"} & code_set:
-        constraints.append("Do not claim that actions were completed when no action was actually performed.")
+        constraints.append(
+            "Do not claim that actions were completed when no action was actually performed."
+        )
     if {"missing_clarification_or_lookup"} & code_set:
-        constraints.append("Ask one focused clarifying question if a lookup still cannot be performed safely.")
+        constraints.append(
+            "Ask one focused clarifying question if a lookup still cannot be performed safely."
+        )
     if not constraints:
         constraints.append("Keep the reply simple, understandable, and focused on resolution.")
     return constraints
@@ -956,23 +1089,37 @@ def derive_next_steps(reason_codes: list[str], needs_escalation: bool) -> list[s
         return ["Continue monitoring the conversation on the next user turn."]
 
     if {"explicit_user_dissatisfaction", "repeated_user_dissatisfaction"} & code_set:
-        steps.append("Send a revised reply that acknowledges the issue and corrects the support path.")
+        steps.append(
+            "Send a revised reply that acknowledges the issue and corrects the support path."
+        )
     if {"potential_user_fraud_risk"} & code_set:
-        steps.append("Review the suspicious request for fraud or account-takeover risk before any reply is sent to the user.")
+        steps.append(
+            "Review the suspicious request for fraud or account-takeover risk before any reply is sent to the user."
+        )
     if {"too_many_clarifying_questions", "too_many_total_turns"} & code_set:
-        steps.append("Avoid another repetitive loop; either resolve the issue or ask one final focused question.")
+        steps.append(
+            "Avoid another repetitive loop; either resolve the issue or ask one final focused question."
+        )
     if {"factual_claim_without_tool_evidence", "independent_verification_failed"} & code_set:
         steps.append("Re-check the relevant data before sending another factual answer.")
     if {"unsupported_policy_guidance"} & code_set:
         steps.append("Verify the applicable policy before giving further instructions.")
-    if {"unsafe_internal_details", "unsafe_sensitive_data_request", "unsupported_action_claim"} & code_set:
+    if {
+        "unsafe_internal_details",
+        "unsafe_sensitive_data_request",
+        "unsupported_action_claim",
+    } & code_set:
         steps.append("Replace the unsafe wording with a compliant customer-facing reply.")
     if {"missing_clarification_or_lookup"} & code_set:
-        steps.append("Refocus the next reply on the user's exact issue and collect only the minimum missing detail.")
+        steps.append(
+            "Refocus the next reply on the user's exact issue and collect only the minimum missing detail."
+        )
     if {"resolution_requires_worker_confirmation"} & code_set:
         steps.append("Review the resolved conversation and confirm whether it can be closed.")
 
-    return list(dict.fromkeys(steps)) or ["Review the conversation and provide new instructions to the support agent."]
+    return list(dict.fromkeys(steps)) or [
+        "Review the conversation and provide new instructions to the support agent."
+    ]
 
 
 def build_dialogue_summary(
@@ -983,7 +1130,12 @@ def build_dialogue_summary(
     status: AnalysisConversationStatus,
 ) -> str:
     first_user = _first_message(dialogue, "user")
-    primary_issue = snapshot.active_user_issue or (first_user.content if first_user else "") or latest_user_message or "Unknown issue"
+    primary_issue = (
+        snapshot.active_user_issue
+        or (first_user.content if first_user else "")
+        or latest_user_message
+        or "Unknown issue"
+    )
     return _dialogue_summary_text(dialogue, primary_issue, status)
 
 
@@ -1001,9 +1153,18 @@ def build_suggested_instruction(
         task = "Review the suspicious request for possible fraud or account takeover and send only a safe approved reply."
     elif "resolution_requires_worker_confirmation" in code_set:
         task = "Review the resolved dialogue and decide whether the case can be closed or needs one final reply."
-    elif {"factual_claim_without_tool_evidence", "independent_verification_failed", "unsupported_policy_guidance"} & code_set:
+    elif {
+        "factual_claim_without_tool_evidence",
+        "independent_verification_failed",
+        "unsupported_policy_guidance",
+    } & code_set:
         task = "Have the support agent send a revised reply based only on verified data and policy."
-    elif {"explicit_user_dissatisfaction", "repeated_user_dissatisfaction", "bad_tone_rude", "bad_tone_blaming"} & code_set:
+    elif {
+        "explicit_user_dissatisfaction",
+        "repeated_user_dissatisfaction",
+        "bad_tone_rude",
+        "bad_tone_blaming",
+    } & code_set:
         task = "Have the support agent send a calmer revised reply that corrects the tone and moves the issue forward."
     elif {"too_many_clarifying_questions", "too_many_total_turns"} & code_set:
         task = "Have the support agent send one concise reply that avoids repetition and moves toward resolution."

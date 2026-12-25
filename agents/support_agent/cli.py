@@ -26,7 +26,9 @@ def main() -> None:
 
     worker_instruction = None
     if args.worker_instruction_json:
-        worker_instruction = WorkerInstruction.model_validate(json.loads(args.worker_instruction_json))
+        worker_instruction = WorkerInstruction.model_validate(
+            json.loads(args.worker_instruction_json)
+        )
 
     turn = SupportTurnInput(
         conversation_id=args.conversation_id,

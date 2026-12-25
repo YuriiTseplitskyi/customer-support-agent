@@ -4,7 +4,13 @@ import json
 from typing import Any
 from uuid import uuid4
 
-from langchain_core.messages import AIMessage, HumanMessage, RemoveMessage, SystemMessage, ToolMessage
+from langchain_core.messages import (
+    AIMessage,
+    HumanMessage,
+    RemoveMessage,
+    SystemMessage,
+    ToolMessage,
+)
 from langchain_openai import ChatOpenAI
 from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import ToolNode
@@ -47,19 +53,27 @@ def _serialize_instruction(instruction: dict[str, Any]) -> str:
     return json.dumps(instruction, sort_keys=True)
 
 
-def _tooling_overview(csv_repository: CsvRepository, knowledge_repository: KnowledgeRepository) -> str:
+def _tooling_overview(
+    csv_repository: CsvRepository, knowledge_repository: KnowledgeRepository
+) -> str:
     sections = [
         "Operational tables:",
         "\n".join(f"- {table_name}" for table_name in csv_repository.available_tables()),
         "Pattern files:",
-        "\n".join(f"- {file_id}" for file_id in knowledge_repository.available_files(categories=["patterns"])),
+        "\n".join(
+            f"- {file_id}"
+            for file_id in knowledge_repository.available_files(categories=["patterns"])
+        ),
         "Reference files:",
         "\n".join(
             f"- {file_id}"
             for file_id in knowledge_repository.available_files(categories=["docs", "how_to"])
         ),
         "Policy files:",
-        "\n".join(f"- {file_id}" for file_id in knowledge_repository.available_files(categories=["policies"])),
+        "\n".join(
+            f"- {file_id}"
+            for file_id in knowledge_repository.available_files(categories=["policies"])
+        ),
     ]
     return "\n".join(sections)
 
@@ -79,7 +93,9 @@ def build_support_agent_graph(
         data_search_limit=settings.data_search_limit,
         knowledge_search_limit=settings.knowledge_search_limit,
     )
-    bound_model = (model or ChatOpenAI(model=settings.openai_model, temperature=settings.temperature)).bind_tools(tools)
+    bound_model = (
+        model or ChatOpenAI(model=settings.openai_model, temperature=settings.temperature)
+    ).bind_tools(tools)
     tooling_overview = _tooling_overview(csv_repository, knowledge_repository)
     tool_node = ToolNode(tools, messages_key="turn_messages")
 
@@ -162,7 +178,9 @@ def build_support_agent_graph(
             tooling_overview=tooling_overview,
             state=state,
         )
-        response = bound_model.invoke([SystemMessage(content=prompt), *state.get("turn_messages", [])])
+        response = bound_model.invoke(
+            [SystemMessage(content=prompt), *state.get("turn_messages", [])]
+        )
         return {"turn_messages": [response]}
 
     def capture_tool_results(state: SupportAgentState) -> dict[str, Any]:

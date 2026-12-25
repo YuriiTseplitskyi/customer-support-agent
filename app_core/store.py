@@ -1,14 +1,13 @@
 from __future__ import annotations
 
+import re
 from datetime import UTC, datetime
 from pathlib import Path
-import re
 from uuid import uuid4
 
 from pydantic import BaseModel, Field
 
 from agents.analysis_agent.contracts import DialogueMessage
-
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 APP_STATE_ROOT = PROJECT_ROOT / ".app_state" / "conversations"
@@ -77,7 +76,9 @@ class ConversationStore:
     def _path(self, conversation_id: str) -> Path:
         return self.root / f"{conversation_id}.json"
 
-    def create(self, *, user_display_name: str, domain_key: str = "ai_school") -> ConversationRecord:
+    def create(
+        self, *, user_display_name: str, domain_key: str = "ai_school"
+    ) -> ConversationRecord:
         now = datetime.now(UTC).isoformat()
         record = ConversationRecord(
             conversation_id=f"conv-{uuid4().hex[:8]}",
@@ -91,7 +92,9 @@ class ConversationStore:
 
     def save(self, record: ConversationRecord) -> ConversationRecord:
         record.updated_at = datetime.now(UTC).isoformat()
-        self._path(record.conversation_id).write_text(record.model_dump_json(indent=2), encoding="utf-8")
+        self._path(record.conversation_id).write_text(
+            record.model_dump_json(indent=2), encoding="utf-8"
+        )
         return record
 
     def get(self, conversation_id: str) -> ConversationRecord:

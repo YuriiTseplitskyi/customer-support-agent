@@ -9,7 +9,6 @@ from agents.support_agent.contracts import Tone, WorkerInstruction
 from app_core.orchestrator import AppOrchestrator
 from app_core.store import ConversationRecord
 
-
 STATUS_COLORS = {
     "normal": ("#2f855a", "#e6ffef"),
     "watch": ("#b7791f", "#fff6dd"),
@@ -75,17 +74,25 @@ def _instruction_defaults(record: ConversationRecord) -> dict:
         defaults["constraints"] = list(
             suggested_instruction.get(
                 "constraints",
-                (record.analysis_result or {}).get("suggested_constraints", defaults.get("constraints", [])),
+                (record.analysis_result or {}).get(
+                    "suggested_constraints", defaults.get("constraints", [])
+                ),
             )
         )
         defaults["tone"] = suggested_instruction.get(
             "tone",
-            (record.analysis_result or {}).get("recommended_tone", defaults.get("tone", Tone.FORMAL.value)),
+            (record.analysis_result or {}).get(
+                "recommended_tone", defaults.get("tone", Tone.FORMAL.value)
+            ),
         )
         defaults["review_before_send"] = bool(
-            suggested_instruction.get("review_before_send", defaults.get("review_before_send", True))
+            suggested_instruction.get(
+                "review_before_send", defaults.get("review_before_send", True)
+            )
         )
-        defaults["regenerate"] = bool(suggested_instruction.get("regenerate", defaults.get("regenerate", True)))
+        defaults["regenerate"] = bool(
+            suggested_instruction.get("regenerate", defaults.get("regenerate", True))
+        )
 
     defaults["task"] = ""
     return defaults
@@ -138,7 +145,9 @@ def _render_reason_card(reason: dict, index: int) -> None:
                 st.write(item)
 
 
-def _render_next_steps_checklist(record: ConversationRecord, steps: list[str], key_prefix: str) -> None:
+def _render_next_steps_checklist(
+    record: ConversationRecord, steps: list[str], key_prefix: str
+) -> None:
     if not steps:
         st.caption("No next steps.")
         return
@@ -175,7 +184,8 @@ def _render_worker_form(orchestrator: AppOrchestrator, record: ConversationRecor
             (record.analysis_result or {}).get("possible_next_steps", []),
         )
         recommended_tone = worker_package.get(
-            "recommended_tone", (record.analysis_result or {}).get("recommended_tone", Tone.FORMAL.value)
+            "recommended_tone",
+            (record.analysis_result or {}).get("recommended_tone", Tone.FORMAL.value),
         )
         suggested_constraints = worker_package.get(
             "suggested_constraints",
@@ -204,7 +214,9 @@ def _render_worker_form(orchestrator: AppOrchestrator, record: ConversationRecor
                     value="\n".join(defaults.get("constraints", [])),
                     height=130,
                 )
-                tone = st.selectbox("Tone", options=tone_options, index=tone_index, format_func=_tone_label)
+                tone = st.selectbox(
+                    "Tone", options=tone_options, index=tone_index, format_func=_tone_label
+                )
                 review_before_send = st.checkbox(
                     "Review generated draft before sending to user",
                     value=bool(defaults.get("review_before_send", True)),
@@ -217,7 +229,9 @@ def _render_worker_form(orchestrator: AppOrchestrator, record: ConversationRecor
                 with action_col1:
                     submitted = st.form_submit_button("Run support agent", use_container_width=True)
                 with action_col2:
-                    mark_resolved_clicked = st.form_submit_button("Mark resolved", use_container_width=True)
+                    mark_resolved_clicked = st.form_submit_button(
+                        "Mark resolved", use_container_width=True
+                    )
 
     if submitted:
         instruction = WorkerInstruction(
@@ -262,9 +276,8 @@ def _render_draft_controls(orchestrator: AppOrchestrator, record: ConversationRe
 
     if send_clicked:
         section.markdown(
-            """
-            <div class="draft-fade-out" style="height: 22rem; border-radius: 18px; background: rgba(255,253,248,0.92);"></div>
-            """,
+            '<div class="draft-fade-out" style="height: 22rem; border-radius: 18px; '
+            'background: rgba(255,253,248,0.92);"></div>',
             unsafe_allow_html=True,
         )
         updated = orchestrator.approve_pending_draft(record.conversation_id, edited_draft)
@@ -282,7 +295,9 @@ def _render_draft_controls(orchestrator: AppOrchestrator, record: ConversationRe
         st.rerun()
 
 
-def _render_resolved_labeling_block(orchestrator: AppOrchestrator, record: ConversationRecord) -> None:
+def _render_resolved_labeling_block(
+    orchestrator: AppOrchestrator, record: ConversationRecord
+) -> None:
     if record.status != "resolved":
         return
 

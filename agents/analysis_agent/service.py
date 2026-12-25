@@ -3,16 +3,25 @@ from __future__ import annotations
 from types import TracebackType
 from typing import Any
 
-from langgraph.checkpoint.sqlite import SqliteSaver
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
+from langgraph.checkpoint.sqlite import SqliteSaver
 
 from agents.shared import load_analysis_policy, load_domain_registry
 
 from .config import AnalysisAgentSettings
-from .contracts import AnalysisTurnInput, AnalysisTurnOutput, DialogueLabelChoice, DialogueMessage, SupportAgentSnapshot
+from .contracts import (
+    AnalysisTurnInput,
+    AnalysisTurnOutput,
+    DialogueLabelChoice,
+    DialogueMessage,
+    SupportAgentSnapshot,
+)
 from .graph import build_analysis_agent_graph
-from .prompts import build_issue_classification_system_prompt, build_issue_classification_user_prompt
+from .prompts import (
+    build_issue_classification_system_prompt,
+    build_issue_classification_user_prompt,
+)
 
 
 def _build_issue_classifier(settings: AnalysisAgentSettings) -> Any | None:
@@ -30,7 +39,11 @@ def _build_issue_classifier(settings: AnalysisAgentSettings) -> Any | None:
         dialogue_summary: str,
     ) -> tuple[str, str]:
         latest_user_message = next(
-            (message.content for message in reversed(dialogue) if message.role == "user" and message.content.strip()),
+            (
+                message.content
+                for message in reversed(dialogue)
+                if message.role == "user" and message.content.strip()
+            ),
             active_issue,
         )
         try:
@@ -40,7 +53,9 @@ def _build_issue_classifier(settings: AnalysisAgentSettings) -> Any | None:
                     HumanMessage(
                         content=build_issue_classification_user_prompt(
                             active_issue=active_issue,
-                            latest_user_message=latest_user_message or snapshot.active_user_issue or active_issue,
+                            latest_user_message=latest_user_message
+                            or snapshot.active_user_issue
+                            or active_issue,
                             dialogue_summary=dialogue_summary,
                         )
                     ),
@@ -115,9 +130,13 @@ class AnalysisAgentService:
         state_input = {
             "conversation_id": turn.conversation_id,
             "domain_key": turn.domain_key,
-            "incoming_full_dialogue_snapshot": [message.model_dump() for message in turn.full_dialogue_snapshot],
+            "incoming_full_dialogue_snapshot": [
+                message.model_dump() for message in turn.full_dialogue_snapshot
+            ],
             "incoming_support_agent_state": turn.support_agent_state.model_dump(),
-            "incoming_worker_decision": turn.worker_decision_update.model_dump() if turn.worker_decision_update else None,
+            "incoming_worker_decision": turn.worker_decision_update.model_dump()
+            if turn.worker_decision_update
+            else None,
         }
         result = self.graph.invoke(
             state_input,

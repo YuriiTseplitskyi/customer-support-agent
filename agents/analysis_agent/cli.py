@@ -11,9 +11,20 @@ from .service import AnalysisAgentService
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Run one analysis-agent turn.")
     parser.add_argument("--conversation-id", required=True)
-    parser.add_argument("--dialogue-json", required=True, help="Path to a JSON file containing a list of dialogue messages.")
-    parser.add_argument("--support-state-json", required=True, help="Path to a JSON file containing support-agent state.")
-    parser.add_argument("--worker-decision-json", help="Optional path to a JSON file containing a worker decision update.")
+    parser.add_argument(
+        "--dialogue-json",
+        required=True,
+        help="Path to a JSON file containing a list of dialogue messages.",
+    )
+    parser.add_argument(
+        "--support-state-json",
+        required=True,
+        help="Path to a JSON file containing support-agent state.",
+    )
+    parser.add_argument(
+        "--worker-decision-json",
+        help="Optional path to a JSON file containing a worker decision update.",
+    )
     parser.add_argument("--domain-key", default="ai_school")
     return parser
 
@@ -48,4 +59,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

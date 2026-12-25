@@ -137,14 +137,18 @@ class AnalysisTurnOutput(BaseModel):
             conversation_status=state["conversation_status"],
             needs_escalation=bool(state.get("needs_escalation")),
             paused=bool(state.get("paused")),
-            reasons=[AnalysisReason.model_validate(item) for item in state.get("current_reasons", [])],
+            reasons=[
+                AnalysisReason.model_validate(item) for item in state.get("current_reasons", [])
+            ],
             dialogue_category=state.get("dialogue_category", ""),
             dialogue_intent=state.get("dialogue_intent", ""),
             dialogue_summary=state.get("dialogue_summary", ""),
             possible_next_steps=list(state.get("possible_next_steps", [])),
             recommended_tone=Tone(state.get("recommended_tone", Tone.FORMAL.value)),
             suggested_constraints=list(state.get("suggested_constraints", [])),
-            suggested_worker_instruction=WorkerInstruction.model_validate(state["suggested_worker_instruction"])
+            suggested_worker_instruction=WorkerInstruction.model_validate(
+                state["suggested_worker_instruction"]
+            )
             if state.get("suggested_worker_instruction")
             else None,
             worker_package=WorkerEscalationPackage.model_validate(state["worker_package"])

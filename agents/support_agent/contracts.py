@@ -84,7 +84,11 @@ class SupportTurnOutput(BaseModel):
             draft_message=state.get("draft_message"),
             active_user_issue=state.get("active_user_issue"),
             known_user_identifiers=state.get("known_user_identifiers", {}),
-            last_tool_results=[ToolResultRecord.model_validate(item) for item in state.get("last_tool_results", [])],
-            message_history=[MessageHistoryEntry.model_validate(item) for item in state.get("message_history", [])],
+            last_tool_results=[
+                ToolResultRecord.model_validate(item) for item in state.get("last_tool_results", [])
+            ],
+            message_history=[
+                MessageHistoryEntry.model_validate(item)
+                for item in state.get("message_history", [])
+            ],
         )
-

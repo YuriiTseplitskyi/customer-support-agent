@@ -9,12 +9,13 @@ from .dialogues_panel import render_dialogues_panel
 from .support_worker_view import render_support_worker_view
 from .user_view import render_user_view
 
-
 LEFT_RATIO = 1.05
 RIGHT_RATIO = 3.45
 
 
-def render_app_shell(orchestrator: AppOrchestrator, conversations: list[ConversationRecord]) -> None:
+def render_app_shell(
+    orchestrator: AppOrchestrator, conversations: list[ConversationRecord]
+) -> None:
     left_col, right_col = st.columns([LEFT_RATIO, RIGHT_RATIO], gap="medium")
 
     with left_col:

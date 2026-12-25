@@ -9,7 +9,13 @@ from langgraph.graph import END, START, StateGraph
 
 from agents.shared import AnalysisPolicy, CsvRepository, DomainConfig, KnowledgeRepository
 
-from .contracts import AnalysisConversationStatus, AnalysisReason, DialogueMessage, SupportAgentSnapshot, WorkerDecision
+from .contracts import (
+    AnalysisConversationStatus,
+    AnalysisReason,
+    DialogueMessage,
+    SupportAgentSnapshot,
+    WorkerDecision,
+)
 from .rules import (
     build_dialogue_profile,
     build_dialogue_summary,
@@ -80,7 +86,9 @@ def _build_reason_event(
         "user_message_index": latest_user_index,
         "assistant_message_index": latest_support_index,
         "user_message_hash": _message_hash(latest_user_message) if latest_user_message else None,
-        "assistant_message_hash": _message_hash(latest_support_message) if latest_support_message else None,
+        "assistant_message_hash": _message_hash(latest_support_message)
+        if latest_support_message
+        else None,
     }
 
 
@@ -92,15 +100,13 @@ def _matches_reason_event(candidate: dict[str, Any], previous: dict[str, Any]) -
 
     scope = str(candidate.get("scope"))
     if scope == "user":
-        return (
-            candidate.get("user_message_index") == previous.get("user_message_index")
-            and candidate.get("user_message_hash") == previous.get("user_message_hash")
-        )
+        return candidate.get("user_message_index") == previous.get(
+            "user_message_index"
+        ) and candidate.get("user_message_hash") == previous.get("user_message_hash")
     if scope == "assistant":
-        return (
-            candidate.get("assistant_message_index") == previous.get("assistant_message_index")
-            and candidate.get("assistant_message_hash") == previous.get("assistant_message_hash")
-        )
+        return candidate.get("assistant_message_index") == previous.get(
+            "assistant_message_index"
+        ) and candidate.get("assistant_message_hash") == previous.get("assistant_message_hash")
     return (
         candidate.get("user_message_index") == previous.get("user_message_index")
         and candidate.get("assistant_message_index") == previous.get("assistant_message_index")
@@ -109,7 +115,9 @@ def _matches_reason_event(candidate: dict[str, Any], previous: dict[str, Any]) -
     )
 
 
-def _reason_already_escalated(candidate: dict[str, Any], escalation_history: list[dict[str, Any]]) -> bool:
+def _reason_already_escalated(
+    candidate: dict[str, Any], escalation_history: list[dict[str, Any]]
+) -> bool:
     for entry in escalation_history:
         for previous in entry.get("reasons", []):
             if _matches_reason_event(candidate, previous):
@@ -123,23 +131,37 @@ def build_analysis_agent_graph(
     policy: AnalysisPolicy,
     data_search_limit: int,
     knowledge_search_limit: int,
-    issue_classifier: Callable[[list[DialogueMessage], SupportAgentSnapshot, str, str], tuple[str, str]] | None = None,
+    issue_classifier: Callable[
+        [list[DialogueMessage], SupportAgentSnapshot, str, str], tuple[str, str]
+    ]
+    | None = None,
     checkpointer: Any | None = None,
 ):
     csv_repository = CsvRepository(domain_config.data_root)
     knowledge_repository = KnowledgeRepository(domain_config.knowledge_root)
 
     def prepare_turn(state: AnalysisAgentState) -> dict[str, Any]:
-        full_dialogue_snapshot = list(state.get("incoming_full_dialogue_snapshot") or state.get("full_dialogue_snapshot") or [])
-        support_agent_state = dict(state.get("incoming_support_agent_state") or state.get("support_agent_state") or {})
+        full_dialogue_snapshot = list(
+            state.get("incoming_full_dialogue_snapshot")
+            or state.get("full_dialogue_snapshot")
+            or []
+        )
+        support_agent_state = dict(
+            state.get("incoming_support_agent_state") or state.get("support_agent_state") or {}
+        )
         incoming_worker_decision = dict(state.get("incoming_worker_decision") or {})
         worker_decisions = list(state.get("worker_decisions", []))
-        conversation_status = state.get("conversation_status", AnalysisConversationStatus.NORMAL.value)
+        conversation_status = state.get(
+            "conversation_status", AnalysisConversationStatus.NORMAL.value
+        )
 
         if incoming_worker_decision:
             worker_decisions.append(incoming_worker_decision)
             worker_decision = WorkerDecision.model_validate(incoming_worker_decision)
-            if worker_decision.mark_resolved or worker_decision.action.lower() == AnalysisConversationStatus.RESOLVED.value:
+            if (
+                worker_decision.mark_resolved
+                or worker_decision.action.lower() == AnalysisConversationStatus.RESOLVED.value
+            ):
                 conversation_status = AnalysisConversationStatus.RESOLVED.value
             elif worker_decision.action.lower() == "resume_monitoring":
                 conversation_status = AnalysisConversationStatus.NORMAL.value
@@ -177,9 +199,15 @@ def build_analysis_agent_graph(
         }
 
     def route_after_prepare(state: AnalysisAgentState) -> str:
-        if state["conversation_status"] == AnalysisConversationStatus.RESOLVED.value and state.get("worker_decision_applied"):
+        if state["conversation_status"] == AnalysisConversationStatus.RESOLVED.value and state.get(
+            "worker_decision_applied"
+        ):
             return "finalize_worker_update"
-        if state["conversation_status"] == AnalysisConversationStatus.WORKER_REVIEWING.value and state.get("worker_decision_applied"):
+        if state[
+            "conversation_status"
+        ] == AnalysisConversationStatus.WORKER_REVIEWING.value and state.get(
+            "worker_decision_applied"
+        ):
             return "finalize_worker_update"
         if state["conversation_status"] in {
             AnalysisConversationStatus.WAITING_FOR_WORKER.value,
@@ -189,9 +217,13 @@ def build_analysis_agent_graph(
         return "evaluate"
 
     def evaluate(state: AnalysisAgentState) -> dict[str, Any]:
-        dialogue = [DialogueMessage.model_validate(item) for item in state.get("full_dialogue_snapshot", [])]
+        dialogue = [
+            DialogueMessage.model_validate(item) for item in state.get("full_dialogue_snapshot", [])
+        ]
         latest_user_index, latest_user_message = _latest_message_position(dialogue, "user")
-        latest_support_index, latest_support_message = _latest_message_position(dialogue, "assistant")
+        latest_support_index, latest_support_message = _latest_message_position(
+            dialogue, "assistant"
+        )
         support_snapshot = SupportAgentSnapshot.model_validate(state.get("support_agent_state", {}))
         result = evaluate_rules(
             dialogue=dialogue,
@@ -202,7 +234,9 @@ def build_analysis_agent_graph(
             data_limit=data_search_limit,
             knowledge_limit=knowledge_search_limit,
         )
-        candidate_reasons = [AnalysisReason.model_validate(item) for item in result["current_reasons"]]
+        candidate_reasons = [
+            AnalysisReason.model_validate(item) for item in result["current_reasons"]
+        ]
         escalation_history = list(state.get("escalation_history", []))
         reasons: list[AnalysisReason] = []
         reason_events: list[dict[str, Any]] = []
@@ -225,7 +259,9 @@ def build_analysis_agent_graph(
             needs_escalation = True
         elif result.get("needs_escalation"):
             conversation_status = (
-                AnalysisConversationStatus.WATCH if result.get("watch_recommended") else AnalysisConversationStatus.NORMAL
+                AnalysisConversationStatus.WATCH
+                if result.get("watch_recommended")
+                else AnalysisConversationStatus.NORMAL
             )
             needs_escalation = False
         else:
@@ -279,7 +315,9 @@ def build_analysis_agent_graph(
             "possible_next_steps": next_steps,
             "recommended_tone": recommended_tone.value,
             "suggested_constraints": constraints,
-            "suggested_worker_instruction": suggested_instruction.model_dump() if suggested_instruction else None,
+            "suggested_worker_instruction": suggested_instruction.model_dump()
+            if suggested_instruction
+            else None,
             "worker_package": worker_package,
             "verification_evidence": result["verification_evidence"],
             "last_user_message": result["last_user_message"],
@@ -296,11 +334,20 @@ def build_analysis_agent_graph(
 
     def finalize_worker_update(state: AnalysisAgentState) -> dict[str, Any]:
         last_result = dict(state.get("last_analysis_result") or {})
-        dialogue = [DialogueMessage.model_validate(item) for item in state.get("full_dialogue_snapshot", [])]
+        dialogue = [
+            DialogueMessage.model_validate(item) for item in state.get("full_dialogue_snapshot", [])
+        ]
         latest_user = dialogue[-1].content if dialogue else ""
-        latest_worker_decision = WorkerDecision.model_validate(state["worker_decisions"][-1]) if state.get("worker_decisions") else None
+        latest_worker_decision = (
+            WorkerDecision.model_validate(state["worker_decisions"][-1])
+            if state.get("worker_decisions")
+            else None
+        )
         if state["conversation_status"] == AnalysisConversationStatus.RESOLVED.value:
-            summary = last_result.get("dialogue_summary") or "The support worker marked the conversation as resolved."
+            summary = (
+                last_result.get("dialogue_summary")
+                or "The support worker marked the conversation as resolved."
+            )
             return {
                 "current_reasons": [],
                 "needs_escalation": False,
@@ -310,7 +357,9 @@ def build_analysis_agent_graph(
                 "dialogue_intent": last_result.get("dialogue_intent", ""),
                 "dialogue_summary": summary,
                 "possible_next_steps": ["No further analysis action is required."],
-                "recommended_tone": last_result.get("recommended_tone", policy.default_output_tone.value),
+                "recommended_tone": last_result.get(
+                    "recommended_tone", policy.default_output_tone.value
+                ),
                 "suggested_constraints": [],
                 "suggested_worker_instruction": None,
                 "worker_package": None,
@@ -334,9 +383,13 @@ def build_analysis_agent_graph(
                 "conversation_status": AnalysisConversationStatus.NORMAL.value,
                 "dialogue_category": last_result.get("dialogue_category", ""),
                 "dialogue_intent": last_result.get("dialogue_intent", ""),
-                "dialogue_summary": "Worker review is complete. Continue monitoring the next user turn.",
+                "dialogue_summary": (
+                    "Worker review is complete. Continue monitoring the next user turn."
+                ),
                 "possible_next_steps": ["Resume normal monitoring on the next user message."],
-                "recommended_tone": last_result.get("recommended_tone", policy.default_output_tone.value),
+                "recommended_tone": last_result.get(
+                    "recommended_tone", policy.default_output_tone.value
+                ),
                 "suggested_constraints": [],
                 "suggested_worker_instruction": None,
                 "worker_package": None,
@@ -356,9 +409,16 @@ def build_analysis_agent_graph(
             "conversation_status": AnalysisConversationStatus.WORKER_REVIEWING.value,
             "dialogue_category": last_result.get("dialogue_category", ""),
             "dialogue_intent": last_result.get("dialogue_intent", ""),
-            "dialogue_summary": "The support worker is reviewing the conversation under the latest worker instructions.",
-            "possible_next_steps": ["Wait for the revised support reply or the next worker decision."],
-            "recommended_tone": last_result.get("recommended_tone", policy.default_output_tone.value),
+            "dialogue_summary": (
+                "The support worker is reviewing the conversation "
+                "under the latest worker instructions."
+            ),
+            "possible_next_steps": [
+                "Wait for the revised support reply or the next worker decision."
+            ],
+            "recommended_tone": last_result.get(
+                "recommended_tone", policy.default_output_tone.value
+            ),
             "suggested_constraints": [],
             "suggested_worker_instruction": None,
             "worker_package": None,
@@ -390,7 +450,10 @@ def build_analysis_agent_graph(
         }
 
         escalation_history = list(state.get("escalation_history", []))
-        if state.get("needs_escalation") and state["conversation_status"] == AnalysisConversationStatus.WAITING_FOR_WORKER.value:
+        if (
+            state.get("needs_escalation")
+            and state["conversation_status"] == AnalysisConversationStatus.WAITING_FOR_WORKER.value
+        ):
             escalation_history.append(
                 {
                     "timestamp": datetime.now(UTC).isoformat(),

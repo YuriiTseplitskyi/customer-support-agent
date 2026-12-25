@@ -5,7 +5,6 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-
 STOPWORDS = {
     "a",
     "an",
@@ -36,7 +35,11 @@ def normalize_text(text: str) -> str:
 
 
 def tokenize_text(text: str) -> list[str]:
-    return [token for token in re.findall(r"[a-z0-9_@.+-]+", normalize_text(text)) if token not in STOPWORDS]
+    return [
+        token
+        for token in re.findall(r"[a-z0-9_@.+-]+", normalize_text(text))
+        if token not in STOPWORDS
+    ]
 
 
 def score_text(query: str, text: str, *, title: str = "") -> int:
@@ -108,7 +111,9 @@ class CsvRepository:
                     resolved.append(match)
         return resolved
 
-    def search(self, query: str, *, tables: list[str] | None = None, limit: int = 5) -> list[CsvSearchHit]:
+    def search(
+        self, query: str, *, tables: list[str] | None = None, limit: int = 5
+    ) -> list[CsvSearchHit]:
         hits: list[CsvSearchHit] = []
         normalized_query = normalize_text(query)
         tokens = tokenize_text(query)
@@ -167,7 +172,9 @@ class KnowledgeRepository:
             return {hit.category for hit in self._files.values()}
         return {category.lower() for category in categories}
 
-    def search(self, query: str, *, categories: list[str] | None = None, limit: int = 2) -> list[KnowledgeHit]:
+    def search(
+        self, query: str, *, categories: list[str] | None = None, limit: int = 2
+    ) -> list[KnowledgeHit]:
         hits: list[KnowledgeHit] = []
         selected = self._resolve_categories(categories)
 
@@ -188,4 +195,3 @@ class KnowledgeRepository:
 
         hits.sort(key=lambda item: (-item.score, item.file_id))
         return hits[:limit]
-

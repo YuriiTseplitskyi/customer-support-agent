@@ -7,7 +7,6 @@ from pydantic import BaseModel, Field
 
 from agents.shared import load_project_env
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -27,10 +26,14 @@ class SupportAgentSettings(BaseModel):
         checkpoint = os.getenv("SUPPORT_AGENT_CHECKPOINTER")
         domain_config = os.getenv("SUPPORT_AGENT_DOMAIN_CONFIG")
         return cls(
-            domain_config_path=Path(domain_config) if domain_config else PROJECT_ROOT / "domains.yaml",
+            domain_config_path=Path(domain_config)
+            if domain_config
+            else PROJECT_ROOT / "domains.yaml",
             openai_model=os.getenv("SUPPORT_AGENT_MODEL", "gpt-4.1-mini"),
             temperature=float(os.getenv("SUPPORT_AGENT_TEMPERATURE", "0.1")),
-            checkpoint_path=Path(checkpoint) if checkpoint else PROJECT_ROOT / ".langgraph" / "support_agent.sqlite",
+            checkpoint_path=Path(checkpoint)
+            if checkpoint
+            else PROJECT_ROOT / ".langgraph" / "support_agent.sqlite",
         )
 
     def ensure_runtime_dirs(self) -> None:
