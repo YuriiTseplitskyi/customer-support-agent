@@ -31,7 +31,12 @@ def _build_issue_classifier(settings: AnalysisAgentSettings) -> Any | None:
     if not settings.llm_classification_enabled:
         return None
 
-    model = ChatOpenAI(model=settings.openai_model, temperature=settings.temperature)
+    model = ChatOpenAI(
+        model=settings.openai_model,
+        temperature=settings.temperature,
+        timeout=settings.llm_timeout_seconds,
+        max_retries=settings.llm_max_retries,
+    )
     structured_model = model.with_structured_output(DialogueLabelChoice)
     system_prompt = build_issue_classification_system_prompt()
 
@@ -64,8 +69,11 @@ def _build_issue_classifier(settings: AnalysisAgentSettings) -> Any | None:
                     ),
                 ]
             )
-        except Exception:
-            logger.warning("Dialogue labelling failed, using the general label.", exc_info=True)
+        except Exception as error:
+            # The text of a provider error can hold a part of the key, so only the type is logged.
+            logger.warning(
+                "Dialogue labelling failed (%s), using the general label.", type(error).__name__
+            )
             return "general", "general_support_request"
         return response.category, response.intent
 

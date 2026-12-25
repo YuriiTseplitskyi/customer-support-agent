@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import time
 from typing import Any
 from uuid import uuid4
 
@@ -11,6 +12,7 @@ from langchain_core.messages import (
     SystemMessage,
     ToolMessage,
 )
+from langchain_core.runnables import RunnableConfig
 from langchain_openai import ChatOpenAI
 from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import ToolNode
@@ -20,7 +22,7 @@ from agents.shared.fraud_signals import detect_possible_user_fraud
 from agents.shared.user_reply_safety import sanitize_user_reply
 
 from .config import SupportAgentSettings
-from .contracts import MessageHistoryEntry, WorkerInstruction
+from .contracts import AgentReplyError, MessageHistoryEntry, TurnTimeoutError, WorkerInstruction
 from .prompts import build_system_prompt
 from .state import SupportAgentState
 
@@ -94,7 +96,13 @@ def build_support_agent_graph(
         knowledge_search_limit=settings.knowledge_search_limit,
     )
     bound_model = (
-        model or ChatOpenAI(model=settings.openai_model, temperature=settings.temperature)
+        model
+        or ChatOpenAI(
+            model=settings.openai_model,
+            temperature=settings.temperature,
+            timeout=settings.llm_timeout_seconds,
+            max_retries=settings.llm_max_retries,
+        )
     ).bind_tools(tools)
     tooling_overview = _tooling_overview(csv_repository, knowledge_repository)
     tool_node = ToolNode(tools, messages_key="turn_messages")
@@ -172,7 +180,9 @@ def build_support_agent_graph(
             "turn_messages": turn_messages,
         }
 
-    def reasoning(state: SupportAgentState) -> dict[str, Any]:
+    def reasoning(state: SupportAgentState, config: RunnableConfig) -> dict[str, Any]:
+        if time.monotonic() > config["configurable"]["deadline"]:
+            raise TurnTimeoutError("The time for this turn is over.")
         prompt = build_system_prompt(
             domain_context=domain_config.system_context,
             tooling_overview=tooling_overview,
@@ -232,7 +242,7 @@ def build_support_agent_graph(
                 break
 
         if last_ai_message is None:
-            raise ValueError("No final assistant message was produced for this turn.")
+            raise AgentReplyError("No final assistant message was produced for this turn.")
 
         instruction = None
         if state.get("open_worker_instruction"):
@@ -241,6 +251,8 @@ def build_support_agent_graph(
         fraud_risk_review = bool(state.get("fraud_risk_signals"))
         send_target = "support_worker" if review_before_send or fraud_risk_review else "user"
         assistant_text = _message_text(last_ai_message)
+        if not assistant_text.strip():
+            raise AgentReplyError("The final assistant message is empty.")
         if send_target == "user":
             assistant_text = sanitize_user_reply(assistant_text)
         history = list(state.get("message_history", []))

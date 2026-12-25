@@ -146,7 +146,8 @@ def test_summary_is_kept_when_the_worker_closes_the_dialogue_during_a_review(des
 
 def test_escalation_already_handled_creates_no_worker_package(desk):
     desk.user("Please refund me.", LOOKUP, Say("I refunded the second payment."))
-    desk.app._resume_monitoring(record=desk.record, note="Handled.")
+    with desk.app._analysis(desk.id) as service:
+        desk.app._resume_monitoring(service, desk.record, note="Handled.")
     service = desk.app._analysis_service()
 
     with service:

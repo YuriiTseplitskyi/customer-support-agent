@@ -3,6 +3,9 @@ from __future__ import annotations
 import streamlit as st
 import streamlit.components.v1 as components
 
+from app_core.config import AppSettings
+from app_core.errors import AppError
+from app_core.factory import build_orchestrator
 from app_core.orchestrator import AppOrchestrator
 from app_core.store import ConversationStore
 
@@ -434,7 +437,7 @@ def get_store() -> ConversationStore:
 
 
 def get_orchestrator() -> AppOrchestrator:
-    return AppOrchestrator(get_store())
+    return build_orchestrator(store=get_store())
 
 
 def render_split_background(left_ratio: float, right_ratio: float) -> None:
@@ -502,7 +505,12 @@ def main() -> None:
 
     conversations = store.list()
     render_split_background(LEFT_RATIO, RIGHT_RATIO)
-    render_app_shell(orchestrator, conversations)
+    if AppSettings.from_env().mode == "scripted":
+        st.info("Scripted mode: the replies are prepared, no LLM is called.")
+    try:
+        render_app_shell(orchestrator, conversations)
+    except AppError as error:
+        st.error(str(error))
 
 
 if __name__ == "__main__":

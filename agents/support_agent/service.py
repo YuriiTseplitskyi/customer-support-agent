@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import time
 from types import TracebackType
 from typing import Any
 
@@ -87,7 +88,14 @@ class SupportAgentService:
         }
         result = self.graph.invoke(
             state_input,
-            config={"configurable": {"thread_id": turn.conversation_id}},
+            config={
+                "configurable": {
+                    "thread_id": turn.conversation_id,
+                    "deadline": time.monotonic() + self.settings.turn_timeout_seconds,
+                },
+                # A tool round is three nodes, the rest of a turn three; the last step is not used.
+                "recursion_limit": 3 * self.settings.max_tool_rounds + 4,
+            },
         )
         return SupportTurnOutput.from_state(result)
 

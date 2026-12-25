@@ -6,6 +6,14 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 
+class AgentReplyError(RuntimeError):
+    """The model ended the turn without a reply text."""
+
+
+class TurnTimeoutError(RuntimeError):
+    """The time for one turn is over."""
+
+
 class Tone(str, Enum):
     FRIENDLY_AND_CALM = "friendly_and_calm"
     FORMAL = "formal"

@@ -21,6 +21,8 @@ class AnalysisAgentSettings(BaseModel):
     llm_classification_enabled: bool = False
     openai_model: str = Field(default="gpt-4.1-mini")
     temperature: float = Field(default=0.0, ge=0.0, le=1.0)
+    llm_timeout_seconds: float = Field(default=60, gt=0)
+    llm_max_retries: int = Field(default=1, ge=0)
 
     @classmethod
     def from_env(cls) -> "AnalysisAgentSettings":
@@ -42,6 +44,8 @@ class AnalysisAgentSettings(BaseModel):
             llm_classification_enabled=classification_enabled.lower() not in {"0", "false", "no"},
             openai_model=os.getenv("ANALYSIS_AGENT_MODEL", "gpt-4.1-mini"),
             temperature=float(os.getenv("ANALYSIS_AGENT_TEMPERATURE", "0.0")),
+            llm_timeout_seconds=float(os.getenv("LLM_TIMEOUT_SECONDS", "60")),
+            llm_max_retries=int(os.getenv("LLM_MAX_RETRIES", "1")),
         )
 
     def ensure_runtime_dirs(self) -> None:
