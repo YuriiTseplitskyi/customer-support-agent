@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 import json
+import os
 import time
+from functools import cache
 from typing import Any
 from uuid import uuid4
 
+import openai
 from langchain_core.messages import (
     AIMessage,
     HumanMessage,
@@ -22,7 +25,13 @@ from agents.shared.fraud_signals import detect_possible_user_fraud
 from agents.shared.user_reply_safety import sanitize_user_reply
 
 from .config import SupportAgentSettings
-from .contracts import AgentReplyError, MessageHistoryEntry, TurnTimeoutError, WorkerInstruction
+from .contracts import (
+    AgentReplyError,
+    MessageHistoryEntry,
+    MissingKeyError,
+    TurnTimeoutError,
+    WorkerInstruction,
+)
 from .prompts import build_system_prompt
 from .state import SupportAgentState
 
@@ -95,16 +104,22 @@ def build_support_agent_graph(
         data_search_limit=settings.data_search_limit,
         knowledge_search_limit=settings.knowledge_search_limit,
     )
-    bound_model = (
-        model
-        or ChatOpenAI(
+
+    @cache
+    def bound_model() -> Any:
+        # Built on the first call: approving a draft and closing a dialogue need no key.
+        if model is not None:
+            return model.bind_tools(tools)
+        if not os.getenv("OPENAI_API_KEY", "").strip():
+            raise MissingKeyError("OPENAI_API_KEY is not set.")
+        return ChatOpenAI(
             model=settings.openai_model,
             temperature=settings.temperature,
             reasoning_effort=settings.reasoning_effort,
             timeout=settings.llm_timeout_seconds,
             max_retries=settings.llm_max_retries,
-        )
-    ).bind_tools(tools)
+        ).bind_tools(tools)
+
     tooling_overview = _tooling_overview(csv_repository, knowledge_repository)
     tool_node = ToolNode(tools, messages_key="turn_messages")
 
@@ -189,9 +204,16 @@ def build_support_agent_graph(
             tooling_overview=tooling_overview,
             state=state,
         )
-        response = bound_model.invoke(
-            [SystemMessage(content=prompt), *state.get("turn_messages", [])]
-        )
+        chat = bound_model()
+        try:
+            response = chat.invoke([SystemMessage(content=prompt), *state.get("turn_messages", [])])
+        except openai.OpenAIError:
+            raise
+        except Exception as error:
+            # An answer that is not a chat completion fails in the client with a plain error.
+            raise AgentReplyError("The answer of the model cannot be read.") from error
+        if response.response_metadata.get("finish_reason") in {"length", "content_filter"}:
+            raise AgentReplyError("The answer of the model was cut off.")
         return {"turn_messages": [response]}
 
     def capture_tool_results(state: SupportAgentState) -> dict[str, Any]:

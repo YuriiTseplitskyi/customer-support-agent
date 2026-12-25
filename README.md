@@ -100,8 +100,8 @@ well a model answers.
 | `GET /conversations/{id}` | the conversation as the customer sees it |
 | `GET /worker/conversations` | what waits for a support worker (`?waiting=false`: all) |
 | `GET /worker/conversations/{id}` | reasons, summary, draft, suggested instruction, lookups |
-| `POST /worker/conversations/{id}/instructions` | tells the agent what to write; the result is a new draft |
-| `POST /worker/conversations/{id}/draft/approve` | sends the draft, or an edited text in its place |
+| `POST /worker/conversations/{id}/instructions` | tells the agent what to write; the result is a new draft, or is sent at once with `"review_before_send": false` |
+| `POST /worker/conversations/{id}/draft/approve` | sends the draft, or an edited text in its place; with the `updated_at` you read, only if nothing changed since |
 | `POST /worker/conversations/{id}/close` | marks the conversation as resolved |
 | `GET /health` | mode, model, whether a key is set |
 
@@ -153,18 +153,21 @@ Errors have one shape, `{"error": {"code": "...", "message": "..."}}`:
 
 | Status | Codes |
 |---|---|
+| 400, 404, 405 | `http_error`: unreadable JSON, wrong path or method |
 | 401 | `unauthorized` |
 | 404 | `conversation_not_found` |
-| 409 | `conversation_paused`, `conversation_busy` (another request for it is running), `conversation_too_long`, `not_waiting`, `no_draft` |
+| 409 | `conversation_paused`, `conversation_busy` (another request for it is running), `conversation_too_long`, `conversation_changed`, `not_waiting`, `no_draft` |
 | 413 | `body_too_large` (over 1 MB) |
-| 422 | `invalid_request`, `message_too_long` |
+| 422 | `invalid_request`, `invalid_name`, `message_too_long` |
+| 500 | `internal_error` |
 | 502, 503, 504 | `llm_key_missing`, `llm_key_rejected`, `llm_rate_limited`, `llm_model_not_found`, `llm_unreachable`, `llm_failed`, `llm_timeout` |
 
 After an LLM error neither the conversation nor the memory of the agent changes, so the message can be sent again.
 
-The API listens on localhost only (`--host` changes it). Defaults, set in `.env`: 2,000 characters a message; 40 messages a conversation;
-60 s for a call of the model with one repeat, no new call after 180 s in one turn, 8 rounds of lookups. With
-`SUPPORT_API_TOKEN` set, every request except `/health` and the documentation needs `Authorization: Bearer <token>`.
+The API listens on localhost only (`--host` changes it). Defaults, set in `.env`: 2,000 characters a customer message; 40
+messages a conversation; the model has 60 s to answer a call, which is repeated once; the support agent makes at most 8
+rounds of lookups and no new call after 180 s in one turn. With `SUPPORT_API_TOKEN` set, every request except `/health`
+and the documentation needs `Authorization: Bearer <token>`.
 
 ### UI
 
@@ -208,8 +211,8 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-No key and no network are needed. The real OpenAI client runs against a local HTTP server that imitates the API, also one
-that refuses the key, is overloaded, is too slow or never answers. CI also builds the containers and asks the API a question.
+No key and no network are needed. The real OpenAI client runs against a local HTTP server that imitates the API: a normal answer,
+a refused key, an overload, a server error, a timeout, an answer that is cut off or is not JSON. CI also builds the containers and asks the API a question.
 
 ## Data
 
@@ -223,7 +226,7 @@ replaced with the reserved 555-01xx range. The script that generated it was neve
 orchestrator and the UI. A teammate started the repository and wrote another version of the analysis agent and UI, with
 the Docker files. The two versions lived on separate branches; the merge keeps mine and the teammate's Docker setup.
 
-I reworked the project later: plain data files, pinned dependencies, the HTTP API, the scripted mode, the tests, and fixes for these bugs, each
+I reworked the project later: plain data files, pinned direct dependencies, the HTTP API, the scripted mode, the tests, and fixes for these bugs, each
 with a test:
 
 - "Please send me the receipt, thanks" closed the dialogue as resolved and skipped all checks, fraud included.
@@ -235,6 +238,7 @@ with a test:
 - The pause during a hand-over was only a disabled input field; the orchestrator now enforces it.
 - The summary was lost during a worker review; an escalation already handled still produced an empty worker package.
 - Saved state held a type that LangGraph will refuse to load; `.env` files of parent folders were read.
+- The reply filter let refund, ticket and attendance IDs through.
 - The models set by default were shut down by the provider or about to be.
 - The original version pins no longer installed a working set of packages.
 - After a failed call of the model the agent kept the message, so sending it again doubled it in its memory.
@@ -242,15 +246,19 @@ with a test:
 
 ## Limits
 
-- What was run: the API, the UI and the containers in the scripted mode, and the OpenAI client against an imitation of the
-  API. A real LLM was not called for this rework, and there is no quality measurement. No numbers on how often the agent or
-  the rules are right are claimed.
+- **A run with a real LLM was not done.** The API, the UI and the containers were tested in the scripted mode, and the path
+  with a key against a local server that imitates the OpenAI API. There is no quality measurement, so nothing is claimed
+  about how often the agent or the rules are right.
 - The prompt tells the model to read pattern files first, but those files were never committed. The tool finds nothing and
   the agent goes on with policies and records.
 - Not ready for a public deployment. The customer is known only by the name in the request, and the tools can read every
   account: it needs a customer login and access limited to that account. The access token is one for all, so the worker
   actions need their own role. There is no HTTPS and no limit on the number of requests, which with a key cost money.
-- Conversations are JSON files on one computer, and a request waits until the reply is ready.
+- Conversations are JSON files on one computer. They and the memory of the agents are never cleaned up, and the worker list
+  has no pages.
+- A request waits until the reply is ready. If a client gives up and sends the message again, it is answered twice; if the
+  process is killed during a reply, the agent can see that message twice.
+- The scripted mode looks only at the first child of a customer.
 - The rules are English phrases and regular expressions. Other wording gets past them.
 - Search counts matching words; there are no embeddings.
 

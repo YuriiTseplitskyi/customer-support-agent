@@ -3,7 +3,7 @@ from __future__ import annotations
 import openai
 from langgraph.errors import GraphRecursionError
 
-from agents.support_agent.contracts import AgentReplyError, TurnTimeoutError
+from agents.support_agent.contracts import AgentReplyError, MissingKeyError, TurnTimeoutError
 
 
 class AppError(RuntimeError):
@@ -34,6 +34,18 @@ class MessageTooLongError(AppError):
     code = "message_too_long"
 
 
+class ConversationChangedError(AppError):
+    code = "conversation_changed"
+
+
+class NotWaitingError(AppError):
+    code = "not_waiting"
+
+
+class InvalidNameError(AppError):
+    code = "invalid_name"
+
+
 class NoDraftError(AppError):
     code = "no_draft"
 
@@ -47,6 +59,11 @@ class LLMError(AppError):
 
 
 _LLM_ERRORS: list[tuple[type[Exception], str, str]] = [
+    (
+        MissingKeyError,
+        "llm_key_missing",
+        "OPENAI_API_KEY is not set. Set it, or use SUPPORT_AGENT_MODE=scripted to go without.",
+    ),
     # The first match wins: a timeout is also a connection error, and all are OpenAIError.
     (openai.AuthenticationError, "llm_key_rejected", "The LLM provider rejected the API key."),
     (
@@ -65,7 +82,7 @@ _LLM_ERRORS: list[tuple[type[Exception], str, str]] = [
     (openai.APIConnectionError, "llm_unreachable", "The LLM provider cannot be reached."),
     (openai.OpenAIError, "llm_failed", "The LLM provider returned an error."),
     (GraphRecursionError, "llm_failed", "The agent made too many lookups without an answer."),
-    (AgentReplyError, "llm_failed", "The model returned no reply text."),
+    (AgentReplyError, "llm_failed", "The model gave no complete reply."),
 ]
 
 

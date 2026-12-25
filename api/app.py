@@ -3,12 +3,12 @@ from __future__ import annotations
 import hmac
 import logging
 import traceback
-from typing import Annotated
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.security import HTTPBearer
+from pydantic import SecretStr
 from starlette.exceptions import HTTPException
 
 from agents.support_agent.config import SupportAgentSettings
@@ -35,6 +35,7 @@ from .schemas import (
 logger = logging.getLogger("support_api")
 
 MAX_BODY_BYTES = 1_000_000
+OPEN_PATHS = {"/health", "/docs", "/docs/oauth2-redirect", "/redoc", "/openapi.json"}
 
 STATUS_BY_CODE = {
     "unauthorized": 401,
@@ -42,10 +43,12 @@ STATUS_BY_CODE = {
     "conversation_paused": 409,
     "conversation_busy": 409,
     "conversation_too_long": 409,
+    "conversation_changed": 409,
     "not_waiting": 409,
     "body_too_large": 413,
     "no_draft": 409,
     "message_too_long": 422,
+    "invalid_name": 422,
     "llm_key_missing": 503,
     "llm_key_rejected": 503,
     "llm_rate_limited": 503,
@@ -67,10 +70,6 @@ class UnauthorizedError(AppError):
     code = "unauthorized"
 
 
-class NotWaitingError(AppError):
-    code = "not_waiting"
-
-
 def _error(status: int, code: str, message: str, headers: dict | None = None) -> JSONResponse:
     content = {"error": {"code": code, "message": message}}
     return JSONResponse(content, status_code=status, headers=headers)
@@ -86,10 +85,20 @@ def _body_is_too_large(request: Request) -> bool:
     return int(request.headers.get("content-length", 0)) > MAX_BODY_BYTES
 
 
-def _add_error_handlers(app: FastAPI) -> None:
+def _check_token(request: Request, token: SecretStr | None) -> None:
+    if token is None or request.url.path in OPEN_PATHS:
+        return
+    given = request.headers.get("authorization", "")
+    expected = f"Bearer {token.get_secret_value()}"
+    if not hmac.compare_digest(given.encode(), expected.encode()):
+        raise UnauthorizedError("Send the access token: 'Authorization: Bearer <token>'.")
+
+
+def _add_middleware(app: FastAPI, token: SecretStr | None) -> None:
     @app.middleware("http")
-    async def hide_unexpected_errors(request: Request, call_next):
+    async def check_and_hide_unexpected_errors(request: Request, call_next):
         try:
+            _check_token(request, token)
             if _body_is_too_large(request):
                 return _error(
                     STATUS_BY_CODE["body_too_large"],
@@ -97,6 +106,9 @@ def _add_error_handlers(app: FastAPI) -> None:
                     f"Send a body of a known length, at most {MAX_BODY_BYTES} bytes.",
                 )
             return await call_next(request)
+        except UnauthorizedError as error:
+            headers = {"WWW-Authenticate": "Bearer"}
+            return _error(STATUS_BY_CODE[error.code], error.code, str(error), headers)
         except Exception as error:
             # The text of an error can hold customer data or a part of a key, so it is not logged.
             place = traceback.extract_tb(error.__traceback__)[-1]
@@ -110,13 +122,22 @@ def _add_error_handlers(app: FastAPI) -> None:
             )
             return _error(500, "internal_error", "The request failed. See the log of the server.")
 
+
+def _add_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def app_error(request: Request, error: AppError) -> JSONResponse:
         status = STATUS_BY_CODE.get(error.code, 500)
         if status >= 500:
-            logger.warning("%s %s failed: %s", request.method, request.url.path, error.code)
-        headers = {"WWW-Authenticate": "Bearer"} if status == 401 else None
-        return _error(status, error.code, str(error), headers)
+            cause = error.__cause__
+            logger.warning(
+                "%s %s failed: %s (%s, provider status %s)",
+                request.method,
+                request.url.path,
+                error.code,
+                type(cause).__name__,
+                getattr(cause, "status_code", None),
+            )
+        return _error(status, error.code, str(error))
 
     @app.exception_handler(RequestValidationError)
     async def invalid_request(request: Request, error: RequestValidationError) -> JSONResponse:
@@ -138,25 +159,17 @@ def create_app(
     desk = orchestrator or build_orchestrator(settings)
     model = SupportAgentSettings.from_env().openai_model if settings.mode == "openai" else None
 
-    def check_token(
-        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(BEARER)],
-    ) -> None:
-        if settings.api_token is None:
-            return
-        given = credentials.credentials if credentials else ""
-        expected = settings.api_token.get_secret_value()
-        if not hmac.compare_digest(given.encode(), expected.encode()):
-            raise UnauthorizedError("Send the access token: 'Authorization: Bearer <token>'.")
-
     app = FastAPI(title="Customer support agent", version="1.0.0", description=DESCRIPTION)
+    _add_middleware(app, settings.api_token)
     _add_error_handlers(app)
-    protected = {"dependencies": [Depends(check_token)]}
+    # The middleware checks the token; this only adds it to the documentation.
+    protected = {"dependencies": [Depends(BEARER)]}
 
     # The handlers are plain functions: FastAPI runs them in threads, so a slow model does not
-    # stop the server.
+    # block the others. The health check does not need one of the threads.
 
     @app.get("/health", tags=["service"])
-    def health() -> Health:
+    async def health() -> Health:
         return Health(mode=settings.mode, model=model, llm_key_set=llm_key_is_set())
 
     @app.post(
@@ -172,7 +185,7 @@ def create_app(
     @app.get(
         "/conversations/{conversation_id}",
         tags=["customer"],
-        responses=_errors(401, 404),
+        responses=_errors(401, 404, 422),
         **protected,
     )
     def read_conversation(conversation_id: str) -> Conversation:
@@ -210,7 +223,7 @@ def create_app(
     @app.get(
         "/worker/conversations/{conversation_id}",
         tags=["worker"],
-        responses=_errors(401, 404),
+        responses=_errors(401, 404, 422),
         **protected,
     )
     def read_worker_conversation(conversation_id: str) -> WorkerConversation:
@@ -227,11 +240,9 @@ def create_app(
 
         The reply becomes a draft, or goes to the customer with `review_before_send=false`.
         """
-        if not desk.store.get(conversation_id).is_paused:
-            raise NotWaitingError("The conversation does not wait for a support worker.")
         instruction = WorkerInstruction(**body.model_dump())
         return WorkerConversation.from_record(
-            desk.run_worker_instruction(conversation_id, instruction)
+            desk.run_worker_instruction(conversation_id, instruction, only_if_waiting=True)
         )
 
     @app.post(
@@ -244,8 +255,12 @@ def create_app(
         conversation_id: str, body: DraftApproval | None = None
     ) -> WorkerConversation:
         """Send the draft to the customer, or the edited `text` in its place."""
-        text = body.text if body else None
-        return WorkerConversation.from_record(desk.approve_pending_draft(conversation_id, text))
+        body = body or DraftApproval()
+        return WorkerConversation.from_record(
+            desk.approve_pending_draft(
+                conversation_id, body.text, expected_updated_at=body.updated_at
+            )
+        )
 
     @app.post(
         "/worker/conversations/{conversation_id}/close",

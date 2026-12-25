@@ -7,7 +7,11 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 class AgentReplyError(RuntimeError):
-    """The model ended the turn without a reply text."""
+    """The model gave no complete reply."""
+
+
+class MissingKeyError(RuntimeError):
+    """The model needs a key and none is set."""
 
 
 class TurnTimeoutError(RuntimeError):

@@ -6,6 +6,7 @@ import threading
 import pytest
 from streamlit.testing.v1 import AppTest
 
+from agents.support_agent.config import SupportAgentSettings
 from api import __main__ as api_main
 from app_core.config import AppSettings
 from app_core.factory import build_orchestrator
@@ -102,12 +103,26 @@ def test_api_open_to_the_network_warns_about_the_token(start_api, caplog):
         ("SUPPORT_MAX_MESSAGE_CHARS", "many"),
         ("SUPPORT_AGENT_TEMPERATURE", "warm"),
         ("LLM_TIMEOUT_SECONDS", "0"),
+        ("LLM_MAX_RETRIES", "one"),
+        ("SUPPORT_API_TOKEN", "ключ"),
+        ("SUPPORT_AGENT_DOMAIN_CONFIG", "missing.yaml"),
+        ("ANALYSIS_AGENT_RULES_CONFIG", "missing.yaml"),
+        ("SUPPORT_AGENT_CHECKPOINTER", "README.md/support.sqlite"),
     ],
 )
 def test_wrong_setting_stops_the_start(start_api, monkeypatch, name, value):
     monkeypatch.setenv(name, value)
-    with pytest.raises(SystemExit, match="Wrong setting"):
+    with pytest.raises(SystemExit, match="Wrong setting") as stopped:
         start_api()
+    assert name.rsplit("_", 1)[0] in str(stopped.value) or value in str(stopped.value)
+
+
+def test_empty_variable_means_the_default(monkeypatch):
+    for name in ("LLM_TIMEOUT_SECONDS", "SUPPORT_AGENT_MODEL", "SUPPORT_AGENT_MAX_TOOL_ROUNDS"):
+        monkeypatch.setenv(name, "")
+    settings = SupportAgentSettings.from_env()
+    assert (settings.llm_timeout_seconds, settings.max_tool_rounds) == (60, 8)
+    assert settings.openai_model
 
 
 @pytest.fixture
@@ -140,3 +155,11 @@ def test_ui_shows_an_error_instead_of_a_traceback(ui, monkeypatch):
     assert not app.exception
     assert "OPENAI_API_KEY is not set" in app.error[0].value
     assert store.list()[0].messages == []
+
+
+def test_ui_names_a_wrong_setting(ui, monkeypatch):
+    monkeypatch.setenv("SUPPORT_AGENT_MODE", "gpt")
+    app, _ = ui
+    app.run()
+    assert not app.exception
+    assert "SUPPORT_AGENT_MODE" in app.error[0].value

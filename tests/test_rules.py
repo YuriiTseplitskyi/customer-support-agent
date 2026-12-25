@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import csv
+from pathlib import Path
+
 import pytest
 
 from agents.shared.fraud_signals import detect_possible_user_fraud
@@ -76,3 +79,15 @@ def test_fraud_patterns():
     assert detect_possible_user_fraud("Please backdate the invoice for me.")
     assert detect_possible_user_fraud("Refund me but I want to keep access to the lessons.")
     assert not detect_possible_user_fraud("Please send me the invoice for March.")
+
+
+def test_every_record_id_in_the_data_is_hidden():
+    seen = set()
+    for path in Path("ai_school/data").rglob("*.csv"):
+        with path.open(encoding="utf-8", newline="") as file:
+            for row in csv.DictReader(file):
+                for column, value in row.items():
+                    if column.endswith("_id") and value:
+                        seen.add(column)
+                        assert value not in sanitize_user_reply(f"Record {value} is open."), value
+    assert len(seen) == 13

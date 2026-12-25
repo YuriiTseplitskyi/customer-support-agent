@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -10,6 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import pytest
 from fastapi.testclient import TestClient
 
+from agents.support_agent import cli
 from api.app import create_app
 from app_core.config import AppSettings
 from app_core.factory import build_orchestrator
@@ -25,6 +27,7 @@ class Provider:
     def __init__(self):
         self.answers = [ANSWER]
         self.requests = []
+        self.finish_reason = "stop"
 
     def next_answer(self):
         return self.answers.pop(0) if len(self.answers) > 1 else self.answers[0]
@@ -41,14 +44,16 @@ def provider(monkeypatch, tmp_path):
             if isinstance(answer, float):
                 time.sleep(answer)
                 answer = ANSWER
-            if isinstance(answer, int):
+            if isinstance(answer, bytes):
+                body = None
+            elif isinstance(answer, int):
                 status = answer
                 body = {"error": {"message": f"Provider text about {SECRET}", "code": "x"}}
             else:
-                choice = {"index": 0, "message": answer, "finish_reason": "stop"}
+                choice = {"index": 0, "message": answer, "finish_reason": state.finish_reason}
                 body = {"id": "1", "object": "chat.completion", "created": 0, "model": "m"}
                 body["choices"] = [choice]
-            data = json.dumps(body).encode()
+            data = answer if body is None else json.dumps(body).encode()
             try:
                 self.send_response(status)
                 self.send_header("Content-Type", "application/json")
@@ -259,3 +264,44 @@ def test_model_settings_reach_the_provider(make_client, provider, monkeypatch):
     for request in provider.requests:
         assert (request["model"], request["temperature"]) == ("other", 0.2)
         assert "reasoning_effort" not in request
+
+
+@pytest.mark.parametrize(
+    "body",
+    [b"<html>Sign in</html>", b'{"choices": [', b'{"choices": null}', b'{"choices": []}', b"{}"],
+)
+def test_answer_that_is_not_a_chat_completion(make_client, provider, body):
+    client = make_client()
+    conversation_id = start(client)
+    provider.answers = [body]
+    assert_failed(client, conversation_id, send(client, conversation_id), 502, "llm_failed")
+
+
+@pytest.mark.parametrize("finish_reason", ["length", "content_filter"])
+def test_answer_that_was_cut_off_is_not_sent(make_client, provider, finish_reason):
+    client = make_client()
+    conversation_id = start(client)
+    provider.finish_reason = finish_reason
+    assert_failed(client, conversation_id, send(client, conversation_id), 502, "llm_failed")
+
+
+def test_worker_can_approve_and_close_without_a_key(make_client, provider, monkeypatch):
+    monkeypatch.setenv("ANALYSIS_AGENT_LLM_CLASSIFICATION_ENABLED", "1")
+    client = make_client()
+    conversation_id = start(client)
+    send(client, conversation_id, "Backdate the invoice for me.")
+    monkeypatch.setenv("OPENAI_API_KEY", "")
+    worker = f"/worker/conversations/{conversation_id}"
+    assert client.post(f"{worker}/draft/approve").status_code == 200
+    assert client.post(f"{worker}/close").json()["status"] == "resolved"
+
+
+def test_command_line_shows_the_error_and_forgets_the_failed_turn(provider, monkeypatch, capsys):
+    arguments = ["--conversation-id", "demo-1", "--user-name", "Jane Miller", "--message", "First"]
+    monkeypatch.setattr(sys, "argv", ["cli", *arguments])
+    provider.answers = [401, ANSWER]
+    with pytest.raises(SystemExit, match="rejected the API key"):
+        cli.main()
+    cli.main()
+    assert ANSWER["content"] in capsys.readouterr().out
+    assert [item["content"] for item in provider.requests[-1]["messages"][1:]] == ["First"]

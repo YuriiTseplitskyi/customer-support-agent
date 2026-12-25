@@ -374,7 +374,7 @@ def build_analysis_agent_graph(
             }
 
         return {
-            "current_reasons": [],
+            "current_reasons": last_result.get("current_reasons", []),
             "current_reason_events": [],
             "needs_escalation": False,
             "paused": True,
@@ -390,7 +390,7 @@ def build_analysis_agent_graph(
                 "recommended_tone", policy.default_output_tone.value
             ),
             "suggested_constraints": [],
-            "suggested_worker_instruction": None,
+            "suggested_worker_instruction": last_result.get("suggested_worker_instruction"),
             "worker_package": None,
             "verification_evidence": last_result.get("verification_evidence", []),
             "last_user_message": latest_user,

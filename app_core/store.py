@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import logging
 import os
 import re
 import time
+import unicodedata
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime
@@ -10,14 +12,16 @@ from pathlib import Path
 from uuid import uuid4
 
 from filelock import FileLock, Timeout
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 from agents.analysis_agent.contracts import DialogueMessage
 
-from .errors import ConversationBusyError, ConversationNotFoundError
+from .errors import ConversationBusyError, ConversationNotFoundError, InvalidNameError
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 APP_STATE_ROOT = PROJECT_ROOT / ".app_state" / "conversations"
+MAX_NAME_CHARS = 100
+logger = logging.getLogger("support_store")
 _CONVERSATION_ID = re.compile(r"conv-[0-9a-f]{8}")
 
 
@@ -29,6 +33,14 @@ def _retry_while_in_use[T](action: Callable[[], T]) -> T:
         except PermissionError:
             time.sleep(0.01)
     return action()
+
+
+def _clean_name(name: str) -> str:
+    """The name becomes a line of the prompt, so line breaks and invisible characters go out."""
+    visible = "".join(c for c in " ".join(name.split()) if unicodedata.category(c)[0] != "C")
+    if not visible.strip() or len(visible) > MAX_NAME_CHARS:
+        raise InvalidNameError(f"A name needs 1 to {MAX_NAME_CHARS} visible characters.")
+    return visible.strip()
 
 
 class ConversationRecord(BaseModel):
@@ -125,9 +137,13 @@ class ConversationStore:
     def create(
         self, *, user_display_name: str, domain_key: str = "ai_school"
     ) -> ConversationRecord:
+        user_display_name = _clean_name(user_display_name)
         now = datetime.now(UTC).isoformat()
+        conversation_id = f"conv-{uuid4().hex[:8]}"
+        while self._path(conversation_id).exists():
+            conversation_id = f"conv-{uuid4().hex[:8]}"
         record = ConversationRecord(
-            conversation_id=f"conv-{uuid4().hex[:8]}",
+            conversation_id=conversation_id,
             domain_key=domain_key,
             user_display_name=user_display_name,
             created_at=now,
@@ -142,7 +158,10 @@ class ConversationStore:
         # A reader never sees a half-written file.
         temporary = path.with_suffix(f".{uuid4().hex}.tmp")
         try:
-            temporary.write_text(record.model_dump_json(indent=2), encoding="utf-8")
+            with temporary.open("w", encoding="utf-8") as file:
+                file.write(record.model_dump_json(indent=2))
+                file.flush()
+                os.fsync(file.fileno())  # A power cut leaves the old file or the new one.
             _retry_while_in_use(lambda: os.replace(temporary, path))
         finally:
             temporary.unlink(missing_ok=True)
@@ -157,6 +176,13 @@ class ConversationStore:
         return ConversationRecord.model_validate_json(text)
 
     def list(self) -> list[ConversationRecord]:
-        records = [self._read(path) for path in sorted(self.root.glob("*.json"))]
+        records: list[ConversationRecord] = []
+        for path in sorted(self.root.glob("*.json")):
+            try:
+                records.append(self._read(path))
+            except (OSError, ValidationError, UnicodeDecodeError) as error:
+                logger.error(
+                    "Skipped the conversation file %s: %s", path.name, type(error).__name__
+                )
         records.sort(key=lambda item: item.updated_at, reverse=True)
         return records

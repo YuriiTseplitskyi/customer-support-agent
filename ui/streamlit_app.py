@@ -500,13 +500,17 @@ def main() -> None:
     configure_page()
     render_top_line()
 
-    store = get_store()
-    orchestrator = get_orchestrator()
+    try:
+        store = get_store()
+        orchestrator = get_orchestrator()
+        if AppSettings.from_env().mode == "scripted":
+            st.info("Scripted mode: the replies are prepared, no LLM is called.")
+    except ValueError as error:
+        st.error(f"Wrong setting: {error}")
+        return
 
     conversations = store.list()
     render_split_background(LEFT_RATIO, RIGHT_RATIO)
-    if AppSettings.from_env().mode == "scripted":
-        st.info("Scripted mode: the replies are prepared, no LLM is called.")
     try:
         render_app_shell(orchestrator, conversations)
     except AppError as error:

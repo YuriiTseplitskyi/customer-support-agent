@@ -17,10 +17,12 @@ from agents.support_agent.contracts import SupportTurnInput, UserMetadata, Worke
 from agents.support_agent.service import SupportAgentService
 
 from .errors import (
+    ConversationChangedError,
     ConversationPausedError,
     ConversationTooLongError,
     MessageTooLongError,
     NoDraftError,
+    NotWaitingError,
     as_llm_error,
 )
 from .store import ConversationRecord, ConversationStore
@@ -116,53 +118,65 @@ class AppOrchestrator:
                 return self.store.save(record)
 
     def run_worker_instruction(
-        self, conversation_id: str, instruction: WorkerInstruction
-    ) -> ConversationRecord:
-        with (
-            self._action(conversation_id) as record,
-            self._support(conversation_id) as support_service,
-            self._analysis(conversation_id) as analysis_service,
-        ):
-            self._analyse(
-                analysis_service,
-                record,
-                WorkerDecision(action="opened", notes=["Support worker started review."]),
-            )
-            record.worker_instruction_history.append(instruction.model_dump(mode="json"))
-
-            support_output = support_service.invoke(
-                SupportTurnInput(
-                    conversation_id=record.conversation_id,
-                    domain_key=record.domain_key,
-                    worker_instruction=instruction,
-                    user_metadata=UserMetadata(display_name=record.user_display_name),
-                )
-            )
-            record.support_state = support_output.model_dump(mode="json")
-
-            if support_output.pending_review:
-                record.pending_review = True
-                record.pending_draft = (
-                    support_output.draft_message or support_output.assistant_message
-                )
-                return self.store.save(record)
-
-            record.messages.append(
-                DialogueMessage(
-                    role="assistant",
-                    content=self._sanitize_user_message(support_output.assistant_message),
-                )
-            )
-            return self._resume_monitoring(
-                analysis_service,
-                record,
-                note="Support worker sent a revised reply directly to the user.",
-            )
-
-    def approve_pending_draft(
-        self, conversation_id: str, draft_text: str | None = None
+        self,
+        conversation_id: str,
+        instruction: WorkerInstruction,
+        *,
+        only_if_waiting: bool = False,
     ) -> ConversationRecord:
         with self._action(conversation_id) as record:
+            if only_if_waiting and not record.is_paused:
+                raise NotWaitingError("The conversation does not wait for a support worker.")
+            with (
+                self._support(conversation_id) as support_service,
+                self._analysis(conversation_id) as analysis_service,
+            ):
+                self._analyse(
+                    analysis_service,
+                    record,
+                    WorkerDecision(action="opened", notes=["Support worker started review."]),
+                )
+                record.worker_instruction_history.append(instruction.model_dump(mode="json"))
+
+                support_output = support_service.invoke(
+                    SupportTurnInput(
+                        conversation_id=record.conversation_id,
+                        domain_key=record.domain_key,
+                        worker_instruction=instruction,
+                        user_metadata=UserMetadata(display_name=record.user_display_name),
+                    )
+                )
+                record.support_state = support_output.model_dump(mode="json")
+
+                if support_output.pending_review:
+                    record.pending_review = True
+                    record.pending_draft = (
+                        support_output.draft_message or support_output.assistant_message
+                    )
+                    return self.store.save(record)
+
+                record.messages.append(
+                    DialogueMessage(
+                        role="assistant",
+                        content=self._sanitize_user_message(support_output.assistant_message),
+                    )
+                )
+                return self._resume_monitoring(
+                    analysis_service,
+                    record,
+                    note="Support worker sent a revised reply directly to the user.",
+                )
+
+    def approve_pending_draft(
+        self,
+        conversation_id: str,
+        draft_text: str | None = None,
+        *,
+        expected_updated_at: str | None = None,
+    ) -> ConversationRecord:
+        with self._action(conversation_id) as record:
+            if expected_updated_at and expected_updated_at != record.updated_at:
+                raise ConversationChangedError("The conversation changed since you read it.")
             if not record.pending_draft:
                 raise NoDraftError("No draft waits for approval in this conversation.")
             approved_draft = record.pending_draft if draft_text is None else draft_text.strip()

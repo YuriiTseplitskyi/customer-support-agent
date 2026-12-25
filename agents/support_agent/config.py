@@ -1,11 +1,10 @@
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
 from pydantic import BaseModel, Field
 
-from agents.shared import load_project_env, optional_env
+from agents.shared import load_project_env, optional_env, settings_from_env
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -29,23 +28,18 @@ class SupportAgentSettings(BaseModel):
     @classmethod
     def from_env(cls) -> "SupportAgentSettings":
         load_project_env(PROJECT_ROOT)
-        checkpoint = os.getenv("SUPPORT_AGENT_CHECKPOINTER")
-        domain_config = os.getenv("SUPPORT_AGENT_DOMAIN_CONFIG")
-        return cls(
-            domain_config_path=Path(domain_config)
-            if domain_config
-            else PROJECT_ROOT / "domains.yaml",
-            openai_model=os.getenv("SUPPORT_AGENT_MODEL", "gpt-6-luna"),
-            reasoning_effort=optional_env("SUPPORT_AGENT_REASONING_EFFORT", "none"),
-            temperature=optional_env("SUPPORT_AGENT_TEMPERATURE"),
-            llm_timeout_seconds=float(os.getenv("LLM_TIMEOUT_SECONDS", "60")),
-            llm_max_retries=int(os.getenv("LLM_MAX_RETRIES", "1")),
-            turn_timeout_seconds=float(os.getenv("SUPPORT_AGENT_TURN_TIMEOUT_SECONDS", "180")),
-            max_tool_rounds=int(os.getenv("SUPPORT_AGENT_MAX_TOOL_ROUNDS", "8")),
-            checkpoint_path=Path(checkpoint)
-            if checkpoint
-            else PROJECT_ROOT / ".langgraph" / "support_agent.sqlite",
-        )
+        variables = {
+            "domain_config_path": "SUPPORT_AGENT_DOMAIN_CONFIG",
+            "checkpoint_path": "SUPPORT_AGENT_CHECKPOINTER",
+            "openai_model": "SUPPORT_AGENT_MODEL",
+            "temperature": "SUPPORT_AGENT_TEMPERATURE",
+            "llm_timeout_seconds": "LLM_TIMEOUT_SECONDS",
+            "llm_max_retries": "LLM_MAX_RETRIES",
+            "turn_timeout_seconds": "SUPPORT_AGENT_TURN_TIMEOUT_SECONDS",
+            "max_tool_rounds": "SUPPORT_AGENT_MAX_TOOL_ROUNDS",
+        }
+        effort = optional_env("SUPPORT_AGENT_REASONING_EFFORT", "none")
+        return settings_from_env(cls, variables, reasoning_effort=effort)
 
     def ensure_runtime_dirs(self) -> None:
         self.checkpoint_path.parent.mkdir(parents=True, exist_ok=True)

@@ -2,7 +2,18 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from contextlib import contextmanager
+from pathlib import Path
 from typing import Any
+
+from langgraph.checkpoint.sqlite import SqliteSaver
+
+
+@contextmanager
+def open_checkpoints(path: Path) -> Iterator[SqliteSaver]:
+    with SqliteSaver.from_conn_string(str(path)) as saver:
+        # Many conversations write to one file; the default is to give up after 5 seconds.
+        saver.conn.execute("PRAGMA busy_timeout = 60000")
+        yield saver
 
 
 @contextmanager

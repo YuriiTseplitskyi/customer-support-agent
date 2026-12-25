@@ -5,8 +5,8 @@ from types import TracebackType
 from typing import Any
 
 from langchain_core.messages import AIMessage
-from langgraph.checkpoint.sqlite import SqliteSaver
 
+from agents.shared.checkpoints import open_checkpoints, undo_on_error
 from agents.shared.domain_config import DomainConfig, load_domain_registry
 
 from .config import SupportAgentSettings
@@ -39,7 +39,7 @@ class SupportAgentService:
             config_path=resolved_settings.domain_config_path,
         )
         domain_config = registry.get(resolved_settings.default_domain_key)
-        checkpoint_manager = SqliteSaver.from_conn_string(str(resolved_settings.checkpoint_path))
+        checkpoint_manager = open_checkpoints(resolved_settings.checkpoint_path)
         checkpointer = checkpoint_manager.__enter__()
         graph = build_support_agent_graph(
             settings=resolved_settings,
@@ -86,17 +86,18 @@ class SupportAgentService:
             else None,
             "incoming_user_metadata": turn.user_metadata.model_dump(),
         }
-        result = self.graph.invoke(
-            state_input,
-            config={
-                "configurable": {
-                    "thread_id": turn.conversation_id,
-                    "deadline": time.monotonic() + self.settings.turn_timeout_seconds,
+        with undo_on_error(self.graph, turn.conversation_id):
+            result = self.graph.invoke(
+                state_input,
+                config={
+                    "configurable": {
+                        "thread_id": turn.conversation_id,
+                        "deadline": time.monotonic() + self.settings.turn_timeout_seconds,
+                    },
+                    # A tool round is three nodes, the rest of a turn three; one step is spare.
+                    "recursion_limit": 3 * self.settings.max_tool_rounds + 4,
                 },
-                # A tool round is three nodes, the rest of a turn three; the last step is not used.
-                "recursion_limit": 3 * self.settings.max_tool_rounds + 4,
-            },
-        )
+            )
         return SupportTurnOutput.from_state(result)
 
     def record_approved_reply(self, conversation_id: str, text: str) -> None:

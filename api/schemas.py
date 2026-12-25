@@ -46,7 +46,14 @@ class Instruction(Request):
 
 
 class DraftApproval(Request):
-    text: Text | None = Field(default=None, description="Send this instead of the draft.")
+    text: (
+        Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=10_000)]
+        | None
+    ) = Field(default=None, description="Send this instead of the draft.")
+    updated_at: str | None = Field(
+        default=None,
+        description="The value you read with the draft. If it changed since, nothing is sent.",
+    )
 
 
 class Closing(Request):
