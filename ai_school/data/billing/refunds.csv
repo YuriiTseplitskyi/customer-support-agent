@@ -1,0 +1,15 @@
+refund_id,payment_id,guardian_id,subscription_id,requested_at,processed_at,amount_usd,reason,resolution,status,approved_by
+RF0001,PAY0011,G0002,SUB0002,2026-03-06 10:20:00,2026-03-06 16:35:00,88.20,duplicate_charge,full_refund_to_original_method,processed,ops.supervisor@astralearn.demo
+RF0002,PAY0024,G0006,SUB0006,2026-01-30 10:00:00,2026-01-31 15:00:00,29.43,goodwill_credit,partial_refund_to_original_method,processed,ops.supervisor@astralearn.demo
+RF0003,PAY0031,G0008,SUB0008,2026-02-28 11:10:00,2026-03-01 14:00:00,74.65,trial_period_refund,full_refund_to_original_method,processed,billing.teamlead@astralearn.demo
+RF0004,PAY0046,G0013,SUB0014,2026-01-12 10:00:00,2026-01-13 15:00:00,118.20,teacher_replacement,partial_refund_to_original_method,processed,ops.supervisor@astralearn.demo
+RF0005,PAY0057,G0015,SUB0017,2026-01-22 10:00:00,2026-01-23 15:00:00,28.88,goodwill_credit,partial_refund_to_original_method,processed,ops.supervisor@astralearn.demo
+RF0006,PAY0090,G0022,SUB0026,2026-01-09 10:00:00,2026-01-10 15:00:00,116.55,teacher_replacement,partial_refund_to_original_method,processed,ops.supervisor@astralearn.demo
+RF0007,PAY0134,G0032,SUB0040,2026-02-15 10:00:00,2026-02-16 15:00:00,38.85,goodwill_credit,partial_refund_to_original_method,processed,ops.supervisor@astralearn.demo
+RF0008,PAY0147,G0034,SUB0044,2025-11-03 10:00:00,2025-11-04 15:00:00,30.98,goodwill_credit,partial_refund_to_original_method,processed,ops.supervisor@astralearn.demo
+RF0009,PAY0174,G0038,SUB0050,2026-02-22 10:00:00,2026-02-23 15:00:00,39.72,goodwill_credit,partial_refund_to_original_method,processed,ops.supervisor@astralearn.demo
+RF0010,PAY0183,G0040,SUB0053,2025-12-14 10:00:00,2025-12-15 15:00:00,51.98,goodwill_credit,partial_refund_to_original_method,processed,ops.supervisor@astralearn.demo
+RF0011,PAY0193,G0041,SUB0055,2026-02-18 10:00:00,2026-02-19 15:00:00,36.91,teacher_replacement,partial_refund_to_original_method,processed,ops.supervisor@astralearn.demo
+RF0012,PAY0229,G0048,SUB0064,2026-01-21 10:00:00,2026-01-22 15:00:00,49.38,goodwill_credit,partial_refund_to_original_method,processed,ops.supervisor@astralearn.demo
+RF0013,PAY0230,G0048,SUB0064,2026-02-20 10:00:00,2026-02-21 15:00:00,49.38,goodwill_credit,partial_refund_to_original_method,processed,ops.supervisor@astralearn.demo
+RF0014,PAY0246,G0052,SUB0069,2025-11-26 10:00:00,2025-11-27 15:00:00,36.23,billing_adjustment,partial_refund_to_original_method,processed,ops.supervisor@astralearn.demo

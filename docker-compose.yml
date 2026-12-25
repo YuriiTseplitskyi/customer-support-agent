@@ -1,7 +1,5 @@
-version: "3.9"
-
 services:
-  sweet-attention:
+  support-desk:
     build: .
     ports:
       - "8501:8501"

@@ -1,0 +1,53 @@
+guardian_id,account_id,full_name,email,phone,country,city,preferred_language,marketing_opt_in,created_at,account_status,payment_risk_flag,primary_student_count
+G0001,ACC0001,Jane Miller,jane.miller@example.com,+1-202-555-0101,Poland,Warsaw,en,yes,2025-09-02 11:35:00,active,low,1
+G0002,ACC0002,Carlos Rivera,carlos.rivera@example.com,+1-202-555-0102,Spain,Valencia,es,yes,2025-07-11 11:35:00,active,low,1
+G0003,ACC0003,Oksana Petrenko,oksana.petrenko@example.com,+1-202-555-0103,Ukraine,Kyiv,uk,yes,2025-07-31 11:15:00,active,low,1
+G0004,ACC0004,Priya Shah,priya.shah@example.com,+1-202-555-0104,Germany,Berlin,en,yes,2025-10-02 11:25:00,active,low,1
+G0005,ACC0005,Marcus Lee,marcus.lee@example.com,+1-202-555-0105,Poland,Krakow,en,no,2025-10-18 11:05:00,active,low,1
+G0006,ACC0006,Anna Novak,anna.novak@example.com,+1-202-555-0106,Czech Republic,Prague,en,yes,2025-12-16 11:35:00,active,low,1
+G0007,ACC0007,Liam Johnson,liam.johnson@example.com,+1-202-555-0107,Germany,Berlin,en,yes,2025-08-01 11:05:00,active,low,1
+G0008,ACC0008,Elena Kovalenko,elena.kovalenko@example.com,+1-202-555-0108,Ukraine,Lviv,uk,yes,2026-01-25 11:35:00,active,low,1
+G0009,ACC0009,Jeffrey Giles,jeffrey.giles@example.com,+1-202-555-0109,Romania,Cluj-Napoca,pl,no,2026-01-25 14:40:00,inactive,low,1
+G0010,ACC0010,Jeremy Hess,jeremy.hess@example.com,+1-202-555-0110,Spain,Valencia,en,no,2025-02-02 19:00:00,active,medium,1
+G0011,ACC0011,Timothy Smith,timothy.smith@example.com,+1-202-555-0111,Czech Republic,Prague,en,yes,2025-08-30 14:30:00,active,medium,1
+G0012,ACC0012,Amanda Robertson,amanda.robertson@example.com,+1-202-555-0112,Poland,Krakow,uk,no,2025-04-13 17:00:00,active,low,1
+G0013,ACC0013,Peter Phillips,peter.phillips@example.com,+1-202-555-0113,Ukraine,Kyiv,en,yes,2025-05-31 11:30:00,active,medium,2
+G0014,ACC0014,Richard Harris,richard.harris@example.com,+1-202-555-0114,Spain,Valencia,pl,no,2025-07-14 12:40:00,active,low,2
+G0015,ACC0015,Dennis Mays,dennis.mays@example.com,+1-202-555-0115,Czech Republic,Prague,en,yes,2025-07-24 17:20:00,active,low,1
+G0016,ACC0016,Ashley Franco,ashley.franco@example.com,+1-202-555-0116,Spain,Valencia,en,yes,2025-09-08 12:20:00,active,low,1
+G0017,ACC0017,Kayla Krause,kayla.krause@example.com,+1-202-555-0117,Ukraine,Lviv,en,yes,2025-10-31 15:40:00,active,low,1
+G0018,ACC0018,Christopher Jensen,christopher.jensen@example.com,+1-202-555-0118,Poland,Krakow,en,yes,2025-04-27 13:50:00,active,medium,1
+G0019,ACC0019,Heather Lee,heather.lee@example.com,+1-202-555-0119,Czech Republic,Prague,es,yes,2025-09-12 17:20:00,active,low,1
+G0020,ACC0020,Anthony Boyd,anthony.boyd@example.com,+1-202-555-0120,Poland,Warsaw,uk,yes,2026-01-12 15:50:00,active,low,2
+G0021,ACC0021,Matthew Powell,matthew.powell@example.com,+1-202-555-0121,Ukraine,Kyiv,en,no,2025-02-06 19:40:00,active,low,2
+G0022,ACC0022,Jessica Dunn,jessica.dunn@example.com,+1-202-555-0122,Germany,Berlin,en,yes,2025-12-25 16:50:00,active,low,2
+G0023,ACC0023,Andrew Watts,andrew.watts@example.com,+1-202-555-0123,Poland,Krakow,en,no,2025-09-20 18:00:00,active,medium,1
+G0024,ACC0024,Thomas Taylor,thomas.taylor@example.com,+1-202-555-0124,Czech Republic,Prague,pl,no,2025-09-01 10:50:00,active,low,2
+G0025,ACC0025,Joseph Waters,joseph.waters@example.com,+1-202-555-0125,Czech Republic,Prague,en,no,2025-08-26 08:20:00,active,low,1
+G0026,ACC0026,Jacqueline Murphy,jacqueline.murphy@example.com,+1-202-555-0126,Germany,Berlin,uk,no,2025-07-14 18:10:00,watchlist,low,1
+G0027,ACC0027,Tyler Cox,tyler.cox@example.com,+1-202-555-0127,Czech Republic,Prague,uk,no,2025-06-05 15:50:00,active,low,1
+G0028,ACC0028,Lauren Bowman,lauren.bowman@example.com,+1-202-555-0128,Poland,Warsaw,uk,no,2026-01-19 13:30:00,active,low,1
+G0029,ACC0029,Timothy Anderson,timothy.anderson@example.com,+1-202-555-0129,Romania,Cluj-Napoca,uk,yes,2025-10-06 08:50:00,active,medium,2
+G0030,ACC0030,Jennifer Diaz,jennifer.diaz@example.com,+1-202-555-0130,Poland,Warsaw,en,yes,2025-10-12 15:10:00,active,medium,2
+G0031,ACC0031,Erica Hobbs MD,erica.hobbs.md@example.com,+1-202-555-0131,Spain,Valencia,en,no,2026-02-07 11:10:00,active,low,1
+G0032,ACC0032,Daniel Ferguson,daniel.ferguson@example.com,+1-202-555-0132,Ukraine,Kyiv,uk,no,2025-11-28 14:40:00,active,medium,1
+G0033,ACC0033,Todd Rodgers,todd.rodgers@example.com,+1-202-555-0133,Romania,Cluj-Napoca,uk,yes,2025-12-14 16:30:00,active,low,2
+G0034,ACC0034,Rachel Gordon,rachel.gordon@example.com,+1-202-555-0134,Germany,Berlin,en,no,2025-11-21 16:50:00,active,low,2
+G0035,ACC0035,Mr. Daniel Kirk,mr..daniel.kirk@example.com,+1-202-555-0135,Spain,Valencia,en,no,2025-12-15 16:20:00,active,low,2
+G0036,ACC0036,Maxwell Harris,maxwell.harris@example.com,+1-202-555-0136,Ukraine,Lviv,uk,yes,2026-02-17 19:10:00,active,medium,1
+G0037,ACC0037,Michele Berger MD,michele.berger.md@example.com,+1-202-555-0137,Germany,Berlin,en,no,2025-05-04 19:10:00,active,low,1
+G0038,ACC0038,Erin Weaver,erin.weaver@example.com,+1-202-555-0138,Spain,Valencia,pl,yes,2025-09-26 11:30:00,active,low,2
+G0039,ACC0039,Erin Hernandez,erin.hernandez@example.com,+1-202-555-0139,Romania,Cluj-Napoca,uk,yes,2025-03-18 13:20:00,active,low,2
+G0040,ACC0040,Robin Solis,robin.solis@example.com,+1-202-555-0140,Czech Republic,Prague,pl,no,2025-10-14 14:40:00,active,low,1
+G0041,ACC0041,Craig George,craig.george@example.com,+1-202-555-0141,Germany,Berlin,uk,yes,2025-07-01 08:20:00,inactive,medium,2
+G0042,ACC0042,Amanda Fowler,amanda.fowler@example.com,+1-202-555-0142,Spain,Valencia,uk,no,2025-07-24 15:50:00,active,low,1
+G0043,ACC0043,Edwin Richardson,edwin.richardson@example.com,+1-202-555-0143,Ukraine,Kyiv,en,yes,2025-10-13 14:30:00,active,medium,1
+G0044,ACC0044,Kristine Houston,kristine.houston@example.com,+1-202-555-0144,Poland,Krakow,en,no,2025-10-26 10:00:00,active,low,2
+G0045,ACC0045,Taylor Wyatt,taylor.wyatt@example.com,+1-202-555-0145,Poland,Krakow,en,yes,2026-01-21 19:30:00,active,low,1
+G0046,ACC0046,Valerie Grant,valerie.grant@example.com,+1-202-555-0146,Spain,Valencia,es,yes,2025-02-27 15:50:00,active,low,1
+G0047,ACC0047,David Griffin,david.griffin@example.com,+1-202-555-0147,Poland,Warsaw,en,yes,2025-08-13 12:50:00,active,low,1
+G0048,ACC0048,Melissa Lopez,melissa.lopez@example.com,+1-202-555-0148,Czech Republic,Prague,en,yes,2025-06-24 10:30:00,active,medium,2
+G0049,ACC0049,Carl Wheeler,carl.wheeler@example.com,+1-202-555-0149,Romania,Cluj-Napoca,es,no,2026-01-26 19:50:00,active,low,1
+G0050,ACC0050,Jennifer Davis,jennifer.davis@example.com,+1-202-555-0150,Ukraine,Kyiv,en,yes,2025-11-25 13:10:00,inactive,low,2
+G0051,ACC0051,Joshua James,joshua.james@example.com,+1-202-555-0151,Germany,Berlin,pl,yes,2025-07-29 09:10:00,active,low,1
+G0052,ACC0052,Susan Campbell,susan.campbell@example.com,+1-202-555-0152,Romania,Cluj-Napoca,uk,no,2025-12-19 17:40:00,active,low,1

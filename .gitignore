@@ -1,8 +1,13 @@
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+.env
+.idea/
+.vscode/
+
+# Written at run time
 .langgraph/
 .app_state/
-.env
-ai_school/
-scripts/
-tests/

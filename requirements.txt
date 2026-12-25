@@ -1,8 +1,9 @@
-langchain==1.2.12
+langchain-core==1.9.6
 langchain-openai==1.1.11
 langgraph==1.1.2
+langgraph-prebuilt==1.0.8
 langgraph-checkpoint-sqlite==3.0.3
-langsmith==0.3.45
 pydantic==2.12.5
+python-dotenv==1.2.4
 PyYAML==6.0.3
-streamlit==1.32.0
+streamlit==1.69.0

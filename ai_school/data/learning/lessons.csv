@@ -1,0 +1,370 @@
+lesson_id,enrollment_id,student_id,course_id,teacher_name,scheduled_start,scheduled_end,lesson_type,delivery_platform,meeting_link,status,reschedule_count
+LES0001,ENR0001,S0001,COURSE002,Noah Kim,2026-02-21 17:30:00,2026-02-21 18:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0001/1,attended,0
+LES0002,ENR0001,S0001,COURSE002,Noah Kim,2026-02-28 16:15:00,2026-02-28 17:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0001/2,attended,0
+LES0003,ENR0001,S0001,COURSE002,Noah Kim,2026-03-07 17:15:00,2026-03-07 18:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0001/3,attended,0
+LES0004,ENR0001,S0001,COURSE002,Noah Kim,2026-03-14 17:15:00,2026-03-14 18:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0001/4,missed,0
+LES0005,ENR0001,S0001,COURSE002,Noah Kim,2026-03-21 16:00:00,2026-03-21 16:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0001/5,upcoming,0
+LES0006,ENR0001,S0001,COURSE002,Noah Kim,2026-03-28 18:15:00,2026-03-28 19:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0001/6,upcoming,0
+LES0007,ENR0002,S0002,COURSE005,Olivia Mercer,2026-02-21 19:30:00,2026-02-21 20:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0002/1,attended,0
+LES0008,ENR0002,S0002,COURSE005,Olivia Mercer,2026-02-28 18:00:00,2026-02-28 18:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0002/2,attended,0
+LES0009,ENR0002,S0002,COURSE005,Olivia Mercer,2026-03-07 17:15:00,2026-03-07 18:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0002/3,attended,0
+LES0010,ENR0002,S0002,COURSE005,Olivia Mercer,2026-03-14 18:30:00,2026-03-14 19:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0002/4,missed,0
+LES0011,ENR0002,S0002,COURSE005,Olivia Mercer,2026-03-21 16:30:00,2026-03-21 17:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0002/5,upcoming,0
+LES0012,ENR0002,S0002,COURSE005,Olivia Mercer,2026-03-28 19:00:00,2026-03-28 19:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0002/6,upcoming,0
+LES0013,ENR0003,S0003,COURSE007,Daniel Ortega,2026-02-21 18:30:00,2026-02-21 19:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0003/1,attended,0
+LES0014,ENR0003,S0003,COURSE007,Daniel Ortega,2026-02-28 16:00:00,2026-02-28 16:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0003/2,attended,0
+LES0015,ENR0003,S0003,COURSE007,Daniel Ortega,2026-03-07 16:15:00,2026-03-07 17:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0003/3,attended,0
+LES0016,ENR0003,S0003,COURSE007,Daniel Ortega,2026-03-14 17:30:00,2026-03-14 18:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0003/4,missed,0
+LES0017,ENR0003,S0003,COURSE007,Daniel Ortega,2026-03-21 16:30:00,2026-03-21 17:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0003/5,upcoming,0
+LES0018,ENR0003,S0003,COURSE007,Daniel Ortega,2026-03-28 17:15:00,2026-03-28 18:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0003/6,upcoming,0
+LES0019,ENR0004,S0004,COURSE004,Nina Kovacs,2026-02-21 17:00:00,2026-02-21 17:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0004/1,attended,0
+LES0020,ENR0004,S0004,COURSE004,Nina Kovacs,2026-02-28 18:30:00,2026-02-28 19:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0004/2,attended,0
+LES0021,ENR0004,S0004,COURSE004,Nina Kovacs,2026-03-07 16:30:00,2026-03-07 17:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0004/3,rescheduled,1
+LES0022,ENR0004,S0004,COURSE004,Nina Kovacs,2026-03-14 16:00:00,2026-03-14 16:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0004/4,rescheduled,1
+LES0023,ENR0004,S0004,COURSE004,Nina Kovacs,2026-03-21 19:15:00,2026-03-21 20:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0004/5,upcoming,0
+LES0024,ENR0004,S0004,COURSE004,Nina Kovacs,2026-03-28 17:30:00,2026-03-28 18:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0004/6,upcoming,0
+LES0025,ENR0005,S0005,COURSE006,Victor Adams,2026-02-21 16:15:00,2026-02-21 17:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0005/1,attended,0
+LES0026,ENR0005,S0005,COURSE006,Victor Adams,2026-02-28 19:00:00,2026-02-28 19:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0005/2,no_show,0
+LES0027,ENR0005,S0005,COURSE006,Victor Adams,2026-03-07 16:00:00,2026-03-07 16:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0005/3,rescheduled,1
+LES0028,ENR0005,S0005,COURSE006,Victor Adams,2026-03-14 17:00:00,2026-03-14 17:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0005/4,attended,0
+LES0029,ENR0005,S0005,COURSE006,Victor Adams,2026-03-21 19:00:00,2026-03-21 19:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0005/5,upcoming,0
+LES0030,ENR0005,S0005,COURSE006,Victor Adams,2026-03-28 17:30:00,2026-03-28 18:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0005/6,upcoming,0
+LES0031,ENR0006,S0006,COURSE008,Victor Adams,2026-02-21 19:15:00,2026-02-21 20:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0006/1,attended,0
+LES0032,ENR0006,S0006,COURSE008,Victor Adams,2026-02-28 16:15:00,2026-02-28 17:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0006/2,attended,0
+LES0033,ENR0006,S0006,COURSE008,Victor Adams,2026-03-07 16:30:00,2026-03-07 17:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0006/3,attended,0
+LES0034,ENR0006,S0006,COURSE008,Victor Adams,2026-03-14 16:00:00,2026-03-14 16:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0006/4,missed,0
+LES0035,ENR0006,S0006,COURSE008,Victor Adams,2026-03-21 16:15:00,2026-03-21 17:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0006/5,upcoming,0
+LES0036,ENR0006,S0006,COURSE008,Victor Adams,2026-03-28 19:15:00,2026-03-28 20:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0006/6,upcoming,0
+LES0037,ENR0007,S0007,COURSE012,Olivia Mercer,2026-02-21 16:00:00,2026-02-21 16:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0007/1,attended,0
+LES0038,ENR0007,S0007,COURSE012,Olivia Mercer,2026-02-28 17:30:00,2026-02-28 18:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0007/2,attended,0
+LES0039,ENR0007,S0007,COURSE012,Olivia Mercer,2026-03-07 16:15:00,2026-03-07 17:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0007/3,attended,0
+LES0040,ENR0007,S0007,COURSE012,Olivia Mercer,2026-03-14 19:15:00,2026-03-14 20:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0007/4,missed,0
+LES0041,ENR0007,S0007,COURSE012,Olivia Mercer,2026-03-21 18:00:00,2026-03-21 18:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0007/5,upcoming,0
+LES0042,ENR0007,S0007,COURSE012,Olivia Mercer,2026-03-28 16:30:00,2026-03-28 17:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0007/6,upcoming,0
+LES0043,ENR0008,S0008,COURSE001,Daniel Ortega,2026-02-21 17:00:00,2026-02-21 17:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0008/1,attended,0
+LES0044,ENR0008,S0008,COURSE001,Daniel Ortega,2026-02-28 18:30:00,2026-02-28 19:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0008/2,missed,0
+LES0045,ENR0008,S0008,COURSE001,Daniel Ortega,2026-03-07 17:00:00,2026-03-07 17:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0008/3,canceled,0
+LES0046,ENR0009,S0009,COURSE001,Iryna Holub,2026-02-21 17:15:00,2026-02-21 18:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0009/1,attended,0
+LES0047,ENR0009,S0009,COURSE001,Iryna Holub,2026-02-28 18:15:00,2026-02-28 19:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0009/2,attended,0
+LES0048,ENR0009,S0009,COURSE001,Iryna Holub,2026-03-07 16:15:00,2026-03-07 17:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0009/3,attended,0
+LES0049,ENR0009,S0009,COURSE001,Iryna Holub,2026-03-14 17:00:00,2026-03-14 17:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0009/4,missed,0
+LES0050,ENR0009,S0009,COURSE001,Iryna Holub,2026-03-21 18:30:00,2026-03-21 19:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0009/5,upcoming,0
+LES0051,ENR0009,S0009,COURSE001,Iryna Holub,2026-03-28 19:15:00,2026-03-28 20:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0009/6,upcoming,0
+LES0052,ENR0010,S0010,COURSE003,Taras Melnyk,2026-02-21 16:15:00,2026-02-21 17:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0010/1,attended,0
+LES0053,ENR0010,S0010,COURSE003,Taras Melnyk,2026-02-28 19:00:00,2026-02-28 19:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0010/2,attended,0
+LES0054,ENR0010,S0010,COURSE003,Taras Melnyk,2026-03-07 18:15:00,2026-03-07 19:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0010/3,attended,0
+LES0055,ENR0010,S0010,COURSE003,Taras Melnyk,2026-03-14 17:00:00,2026-03-14 17:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0010/4,missed,0
+LES0056,ENR0010,S0010,COURSE003,Taras Melnyk,2026-03-21 16:00:00,2026-03-21 16:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0010/5,upcoming,0
+LES0057,ENR0010,S0010,COURSE003,Taras Melnyk,2026-03-28 17:15:00,2026-03-28 18:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0010/6,upcoming,0
+LES0058,ENR0011,S0011,COURSE006,Marta Romanenko,2026-02-21 19:00:00,2026-02-21 19:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0011/1,attended,0
+LES0059,ENR0011,S0011,COURSE006,Marta Romanenko,2026-02-28 19:15:00,2026-02-28 20:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0011/2,attended,0
+LES0060,ENR0011,S0011,COURSE006,Marta Romanenko,2026-03-07 19:30:00,2026-03-07 20:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0011/3,attended,0
+LES0061,ENR0011,S0011,COURSE006,Marta Romanenko,2026-03-14 19:30:00,2026-03-14 20:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0011/4,missed,0
+LES0062,ENR0011,S0011,COURSE006,Marta Romanenko,2026-03-21 18:15:00,2026-03-21 19:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0011/5,upcoming,0
+LES0063,ENR0011,S0011,COURSE006,Marta Romanenko,2026-03-28 17:30:00,2026-03-28 18:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0011/6,upcoming,0
+LES0064,ENR0012,S0012,COURSE005,Noah Kim,2026-02-21 17:00:00,2026-02-21 17:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0012/1,attended,0
+LES0065,ENR0012,S0012,COURSE005,Noah Kim,2026-02-28 16:00:00,2026-02-28 16:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0012/2,attended,0
+LES0066,ENR0012,S0012,COURSE005,Noah Kim,2026-03-07 19:00:00,2026-03-07 19:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0012/3,attended,0
+LES0067,ENR0012,S0012,COURSE005,Noah Kim,2026-03-14 16:15:00,2026-03-14 17:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0012/4,missed,0
+LES0068,ENR0012,S0012,COURSE005,Noah Kim,2026-03-21 16:00:00,2026-03-21 16:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0012/5,upcoming,0
+LES0069,ENR0012,S0012,COURSE005,Noah Kim,2026-03-28 19:30:00,2026-03-28 20:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0012/6,upcoming,0
+LES0070,ENR0013,S0013,COURSE006,Olivia Mercer,2026-02-21 16:15:00,2026-02-21 17:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0013/1,attended,0
+LES0071,ENR0013,S0013,COURSE006,Olivia Mercer,2026-02-28 17:15:00,2026-02-28 18:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0013/2,attended,0
+LES0072,ENR0013,S0013,COURSE006,Olivia Mercer,2026-03-07 18:15:00,2026-03-07 19:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0013/3,rescheduled,1
+LES0073,ENR0013,S0013,COURSE006,Olivia Mercer,2026-03-14 16:15:00,2026-03-14 17:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0013/4,rescheduled,1
+LES0074,ENR0013,S0013,COURSE006,Olivia Mercer,2026-03-21 19:15:00,2026-03-21 20:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0013/5,upcoming,0
+LES0075,ENR0013,S0013,COURSE006,Olivia Mercer,2026-03-28 16:30:00,2026-03-28 17:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0013/6,upcoming,0
+LES0076,ENR0014,S0014,COURSE001,Iryna Holub,2026-02-21 18:15:00,2026-02-21 19:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0014/1,attended,0
+LES0077,ENR0014,S0014,COURSE001,Iryna Holub,2026-02-28 18:15:00,2026-02-28 19:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0014/2,attended,0
+LES0078,ENR0014,S0014,COURSE001,Iryna Holub,2026-03-07 16:00:00,2026-03-07 16:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0014/3,attended,0
+LES0079,ENR0014,S0014,COURSE001,Iryna Holub,2026-03-14 17:30:00,2026-03-14 18:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0014/4,attended,0
+LES0080,ENR0015,S0015,COURSE007,Nina Kovacs,2026-02-21 17:30:00,2026-02-21 18:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0015/1,attended,0
+LES0081,ENR0015,S0015,COURSE007,Nina Kovacs,2026-02-28 16:30:00,2026-02-28 17:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0015/2,missed,0
+LES0082,ENR0015,S0015,COURSE007,Nina Kovacs,2026-03-07 17:15:00,2026-03-07 18:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0015/3,canceled,0
+LES0083,ENR0016,S0016,COURSE009,Noah Kim,2026-02-21 19:15:00,2026-02-21 20:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0016/1,attended,0
+LES0084,ENR0016,S0016,COURSE009,Noah Kim,2026-02-28 17:15:00,2026-02-28 18:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0016/2,missed,0
+LES0085,ENR0016,S0016,COURSE009,Noah Kim,2026-03-07 19:30:00,2026-03-07 20:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0016/3,canceled,0
+LES0086,ENR0017,S0017,COURSE010,Olivia Mercer,2026-02-21 18:00:00,2026-02-21 18:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0017/1,attended,0
+LES0087,ENR0017,S0017,COURSE010,Olivia Mercer,2026-02-28 17:15:00,2026-02-28 18:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0017/2,attended,0
+LES0088,ENR0017,S0017,COURSE010,Olivia Mercer,2026-03-07 19:15:00,2026-03-07 20:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0017/3,attended,0
+LES0089,ENR0017,S0017,COURSE010,Olivia Mercer,2026-03-14 16:30:00,2026-03-14 17:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0017/4,attended,0
+LES0090,ENR0018,S0018,COURSE012,Noah Kim,2026-02-21 16:00:00,2026-02-21 16:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0018/1,attended,0
+LES0091,ENR0018,S0018,COURSE012,Noah Kim,2026-02-28 17:00:00,2026-02-28 17:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0018/2,attended,0
+LES0092,ENR0018,S0018,COURSE012,Noah Kim,2026-03-07 17:15:00,2026-03-07 18:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0018/3,attended,0
+LES0093,ENR0018,S0018,COURSE012,Noah Kim,2026-03-14 17:15:00,2026-03-14 18:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0018/4,missed,0
+LES0094,ENR0018,S0018,COURSE012,Noah Kim,2026-03-21 19:00:00,2026-03-21 19:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0018/5,upcoming,0
+LES0095,ENR0018,S0018,COURSE012,Noah Kim,2026-03-28 18:15:00,2026-03-28 19:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0018/6,upcoming,0
+LES0096,ENR0019,S0019,COURSE003,Marta Romanenko,2026-02-21 17:30:00,2026-02-21 18:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0019/1,attended,0
+LES0097,ENR0019,S0019,COURSE003,Marta Romanenko,2026-02-28 19:30:00,2026-02-28 20:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0019/2,attended,0
+LES0098,ENR0019,S0019,COURSE003,Marta Romanenko,2026-03-07 18:15:00,2026-03-07 19:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0019/3,attended,0
+LES0099,ENR0019,S0019,COURSE003,Marta Romanenko,2026-03-14 16:00:00,2026-03-14 16:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0019/4,attended,0
+LES0100,ENR0020,S0020,COURSE010,Victor Adams,2026-02-21 18:30:00,2026-02-21 19:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0020/1,attended,0
+LES0101,ENR0020,S0020,COURSE010,Victor Adams,2026-02-28 19:00:00,2026-02-28 19:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0020/2,attended,0
+LES0102,ENR0020,S0020,COURSE010,Victor Adams,2026-03-07 19:30:00,2026-03-07 20:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0020/3,attended,0
+LES0103,ENR0020,S0020,COURSE010,Victor Adams,2026-03-14 16:00:00,2026-03-14 16:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0020/4,missed,0
+LES0104,ENR0020,S0020,COURSE010,Victor Adams,2026-03-21 19:15:00,2026-03-21 20:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0020/5,upcoming,0
+LES0105,ENR0020,S0020,COURSE010,Victor Adams,2026-03-28 19:15:00,2026-03-28 20:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0020/6,upcoming,0
+LES0106,ENR0021,S0021,COURSE008,Olivia Mercer,2026-02-21 19:00:00,2026-02-21 19:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0021/1,attended,0
+LES0107,ENR0021,S0021,COURSE008,Olivia Mercer,2026-02-28 18:00:00,2026-02-28 18:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0021/2,attended,0
+LES0108,ENR0021,S0021,COURSE008,Olivia Mercer,2026-03-07 17:00:00,2026-03-07 17:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0021/3,attended,0
+LES0109,ENR0021,S0021,COURSE008,Olivia Mercer,2026-03-14 18:15:00,2026-03-14 19:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0021/4,missed,0
+LES0110,ENR0021,S0021,COURSE008,Olivia Mercer,2026-03-21 17:30:00,2026-03-21 18:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0021/5,upcoming,0
+LES0111,ENR0021,S0021,COURSE008,Olivia Mercer,2026-03-28 17:15:00,2026-03-28 18:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0021/6,upcoming,0
+LES0112,ENR0022,S0022,COURSE001,Anna Kulik,2026-02-21 19:30:00,2026-02-21 20:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0022/1,attended,0
+LES0113,ENR0022,S0022,COURSE001,Anna Kulik,2026-02-28 19:00:00,2026-02-28 19:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0022/2,attended,0
+LES0114,ENR0022,S0022,COURSE001,Anna Kulik,2026-03-07 16:15:00,2026-03-07 17:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0022/3,rescheduled,1
+LES0115,ENR0022,S0022,COURSE001,Anna Kulik,2026-03-14 17:30:00,2026-03-14 18:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0022/4,rescheduled,1
+LES0116,ENR0022,S0022,COURSE001,Anna Kulik,2026-03-21 18:30:00,2026-03-21 19:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0022/5,upcoming,0
+LES0117,ENR0022,S0022,COURSE001,Anna Kulik,2026-03-28 19:30:00,2026-03-28 20:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0022/6,upcoming,0
+LES0118,ENR0023,S0023,COURSE011,Taras Melnyk,2026-02-21 16:30:00,2026-02-21 17:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0023/1,attended,0
+LES0119,ENR0023,S0023,COURSE011,Taras Melnyk,2026-02-28 16:00:00,2026-02-28 16:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0023/2,missed,0
+LES0120,ENR0023,S0023,COURSE011,Taras Melnyk,2026-03-07 16:30:00,2026-03-07 17:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0023/3,canceled,0
+LES0121,ENR0024,S0024,COURSE002,Anna Kulik,2026-02-21 16:30:00,2026-02-21 17:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0024/1,attended,0
+LES0122,ENR0024,S0024,COURSE002,Anna Kulik,2026-02-28 17:30:00,2026-02-28 18:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0024/2,missed,0
+LES0123,ENR0024,S0024,COURSE002,Anna Kulik,2026-03-07 16:30:00,2026-03-07 17:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0024/3,canceled,0
+LES0124,ENR0025,S0025,COURSE006,Daniel Ortega,2026-02-21 18:00:00,2026-02-21 18:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0025/1,attended,0
+LES0125,ENR0025,S0025,COURSE006,Daniel Ortega,2026-02-28 19:00:00,2026-02-28 19:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0025/2,attended,0
+LES0126,ENR0025,S0025,COURSE006,Daniel Ortega,2026-03-07 17:00:00,2026-03-07 17:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0025/3,attended,0
+LES0127,ENR0025,S0025,COURSE006,Daniel Ortega,2026-03-14 18:00:00,2026-03-14 18:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0025/4,missed,0
+LES0128,ENR0025,S0025,COURSE006,Daniel Ortega,2026-03-21 18:15:00,2026-03-21 19:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0025/5,upcoming,0
+LES0129,ENR0025,S0025,COURSE006,Daniel Ortega,2026-03-28 19:15:00,2026-03-28 20:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0025/6,upcoming,0
+LES0130,ENR0026,S0026,COURSE004,Victor Adams,2026-02-21 18:00:00,2026-02-21 18:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0026/1,attended,0
+LES0131,ENR0026,S0026,COURSE004,Victor Adams,2026-02-28 19:00:00,2026-02-28 19:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0026/2,attended,0
+LES0132,ENR0026,S0026,COURSE004,Victor Adams,2026-03-07 19:30:00,2026-03-07 20:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0026/3,attended,0
+LES0133,ENR0026,S0026,COURSE004,Victor Adams,2026-03-14 18:30:00,2026-03-14 19:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0026/4,missed,0
+LES0134,ENR0026,S0026,COURSE004,Victor Adams,2026-03-21 19:00:00,2026-03-21 19:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0026/5,upcoming,0
+LES0135,ENR0026,S0026,COURSE004,Victor Adams,2026-03-28 19:30:00,2026-03-28 20:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0026/6,upcoming,0
+LES0136,ENR0027,S0027,COURSE012,Iryna Holub,2026-02-21 19:30:00,2026-02-21 20:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0027/1,attended,0
+LES0137,ENR0027,S0027,COURSE012,Iryna Holub,2026-02-28 17:30:00,2026-02-28 18:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0027/2,attended,0
+LES0138,ENR0027,S0027,COURSE012,Iryna Holub,2026-03-07 19:15:00,2026-03-07 20:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0027/3,attended,0
+LES0139,ENR0027,S0027,COURSE012,Iryna Holub,2026-03-14 16:00:00,2026-03-14 16:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0027/4,missed,0
+LES0140,ENR0027,S0027,COURSE012,Iryna Holub,2026-03-21 18:15:00,2026-03-21 19:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0027/5,upcoming,0
+LES0141,ENR0027,S0027,COURSE012,Iryna Holub,2026-03-28 19:15:00,2026-03-28 20:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0027/6,upcoming,0
+LES0142,ENR0028,S0028,COURSE006,Taras Melnyk,2026-02-21 19:30:00,2026-02-21 20:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0028/1,attended,0
+LES0143,ENR0028,S0028,COURSE006,Taras Melnyk,2026-02-28 19:00:00,2026-02-28 19:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0028/2,attended,0
+LES0144,ENR0028,S0028,COURSE006,Taras Melnyk,2026-03-07 16:15:00,2026-03-07 17:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0028/3,attended,0
+LES0145,ENR0028,S0028,COURSE006,Taras Melnyk,2026-03-14 17:00:00,2026-03-14 17:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0028/4,attended,0
+LES0146,ENR0029,S0029,COURSE006,Olivia Mercer,2026-02-21 17:15:00,2026-02-21 18:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0029/1,attended,0
+LES0147,ENR0029,S0029,COURSE006,Olivia Mercer,2026-02-28 19:00:00,2026-02-28 19:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0029/2,attended,0
+LES0148,ENR0029,S0029,COURSE006,Olivia Mercer,2026-03-07 18:30:00,2026-03-07 19:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0029/3,attended,0
+LES0149,ENR0029,S0029,COURSE006,Olivia Mercer,2026-03-14 17:15:00,2026-03-14 18:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0029/4,missed,0
+LES0150,ENR0029,S0029,COURSE006,Olivia Mercer,2026-03-21 17:15:00,2026-03-21 18:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0029/5,upcoming,0
+LES0151,ENR0029,S0029,COURSE006,Olivia Mercer,2026-03-28 16:30:00,2026-03-28 17:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0029/6,upcoming,0
+LES0152,ENR0030,S0030,COURSE008,Daniel Ortega,2026-02-21 18:00:00,2026-02-21 18:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0030/1,attended,0
+LES0153,ENR0030,S0030,COURSE008,Daniel Ortega,2026-02-28 19:00:00,2026-02-28 19:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0030/2,attended,0
+LES0154,ENR0030,S0030,COURSE008,Daniel Ortega,2026-03-07 19:00:00,2026-03-07 19:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0030/3,attended,0
+LES0155,ENR0030,S0030,COURSE008,Daniel Ortega,2026-03-14 17:30:00,2026-03-14 18:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0030/4,missed,0
+LES0156,ENR0030,S0030,COURSE008,Daniel Ortega,2026-03-21 17:00:00,2026-03-21 17:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0030/5,upcoming,0
+LES0157,ENR0030,S0030,COURSE008,Daniel Ortega,2026-03-28 19:15:00,2026-03-28 20:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0030/6,upcoming,0
+LES0158,ENR0031,S0031,COURSE010,Nina Kovacs,2026-02-21 19:00:00,2026-02-21 19:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0031/1,attended,0
+LES0159,ENR0031,S0031,COURSE010,Nina Kovacs,2026-02-28 19:00:00,2026-02-28 19:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0031/2,attended,0
+LES0160,ENR0031,S0031,COURSE010,Nina Kovacs,2026-03-07 18:15:00,2026-03-07 19:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0031/3,attended,0
+LES0161,ENR0031,S0031,COURSE010,Nina Kovacs,2026-03-14 19:00:00,2026-03-14 19:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0031/4,missed,0
+LES0162,ENR0031,S0031,COURSE010,Nina Kovacs,2026-03-21 17:15:00,2026-03-21 18:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0031/5,upcoming,0
+LES0163,ENR0031,S0031,COURSE010,Nina Kovacs,2026-03-28 18:15:00,2026-03-28 19:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0031/6,upcoming,0
+LES0164,ENR0032,S0032,COURSE009,Daniel Ortega,2026-02-21 19:30:00,2026-02-21 20:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0032/1,attended,0
+LES0165,ENR0032,S0032,COURSE009,Daniel Ortega,2026-02-28 16:15:00,2026-02-28 17:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0032/2,attended,0
+LES0166,ENR0032,S0032,COURSE009,Daniel Ortega,2026-03-07 17:00:00,2026-03-07 17:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0032/3,attended,0
+LES0167,ENR0032,S0032,COURSE009,Daniel Ortega,2026-03-14 17:15:00,2026-03-14 18:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0032/4,attended,0
+LES0168,ENR0033,S0033,COURSE011,Sophie Bennett,2026-02-21 16:15:00,2026-02-21 17:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0033/1,attended,0
+LES0169,ENR0033,S0033,COURSE011,Sophie Bennett,2026-02-28 16:15:00,2026-02-28 17:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0033/2,attended,0
+LES0170,ENR0033,S0033,COURSE011,Sophie Bennett,2026-03-07 19:15:00,2026-03-07 20:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0033/3,attended,0
+LES0171,ENR0033,S0033,COURSE011,Sophie Bennett,2026-03-14 16:15:00,2026-03-14 17:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0033/4,missed,0
+LES0172,ENR0033,S0033,COURSE011,Sophie Bennett,2026-03-21 16:15:00,2026-03-21 17:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0033/5,upcoming,0
+LES0173,ENR0033,S0033,COURSE011,Sophie Bennett,2026-03-28 17:30:00,2026-03-28 18:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0033/6,upcoming,0
+LES0174,ENR0034,S0034,COURSE011,Daniel Ortega,2026-02-21 18:15:00,2026-02-21 19:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0034/1,attended,0
+LES0175,ENR0034,S0034,COURSE011,Daniel Ortega,2026-02-28 18:30:00,2026-02-28 19:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0034/2,attended,0
+LES0176,ENR0034,S0034,COURSE011,Daniel Ortega,2026-03-07 18:00:00,2026-03-07 18:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0034/3,attended,0
+LES0177,ENR0034,S0034,COURSE011,Daniel Ortega,2026-03-14 19:00:00,2026-03-14 19:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0034/4,missed,0
+LES0178,ENR0034,S0034,COURSE011,Daniel Ortega,2026-03-21 16:15:00,2026-03-21 17:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0034/5,upcoming,0
+LES0179,ENR0034,S0034,COURSE011,Daniel Ortega,2026-03-28 18:15:00,2026-03-28 19:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0034/6,upcoming,0
+LES0180,ENR0035,S0035,COURSE011,Daniel Ortega,2026-02-21 17:15:00,2026-02-21 18:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0035/1,attended,0
+LES0181,ENR0035,S0035,COURSE011,Daniel Ortega,2026-02-28 17:00:00,2026-02-28 17:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0035/2,attended,0
+LES0182,ENR0035,S0035,COURSE011,Daniel Ortega,2026-03-07 17:00:00,2026-03-07 17:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0035/3,attended,0
+LES0183,ENR0035,S0035,COURSE011,Daniel Ortega,2026-03-14 18:15:00,2026-03-14 19:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0035/4,attended,0
+LES0184,ENR0036,S0036,COURSE006,Nina Kovacs,2026-02-21 19:15:00,2026-02-21 20:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0036/1,attended,0
+LES0185,ENR0036,S0036,COURSE006,Nina Kovacs,2026-02-28 19:30:00,2026-02-28 20:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0036/2,attended,0
+LES0186,ENR0036,S0036,COURSE006,Nina Kovacs,2026-03-07 17:00:00,2026-03-07 17:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0036/3,attended,0
+LES0187,ENR0036,S0036,COURSE006,Nina Kovacs,2026-03-14 18:00:00,2026-03-14 18:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0036/4,missed,0
+LES0188,ENR0036,S0036,COURSE006,Nina Kovacs,2026-03-21 19:30:00,2026-03-21 20:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0036/5,upcoming,0
+LES0189,ENR0036,S0036,COURSE006,Nina Kovacs,2026-03-28 17:30:00,2026-03-28 18:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0036/6,upcoming,0
+LES0190,ENR0037,S0037,COURSE005,Noah Kim,2026-02-21 17:30:00,2026-02-21 18:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0037/1,attended,0
+LES0191,ENR0037,S0037,COURSE005,Noah Kim,2026-02-28 16:00:00,2026-02-28 16:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0037/2,attended,0
+LES0192,ENR0037,S0037,COURSE005,Noah Kim,2026-03-07 18:30:00,2026-03-07 19:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0037/3,attended,0
+LES0193,ENR0037,S0037,COURSE005,Noah Kim,2026-03-14 16:00:00,2026-03-14 16:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0037/4,attended,0
+LES0194,ENR0038,S0038,COURSE007,Daniel Ortega,2026-02-21 19:00:00,2026-02-21 19:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0038/1,attended,0
+LES0195,ENR0038,S0038,COURSE007,Daniel Ortega,2026-02-28 17:15:00,2026-02-28 18:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0038/2,attended,0
+LES0196,ENR0038,S0038,COURSE007,Daniel Ortega,2026-03-07 19:30:00,2026-03-07 20:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0038/3,attended,0
+LES0197,ENR0038,S0038,COURSE007,Daniel Ortega,2026-03-14 18:00:00,2026-03-14 18:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0038/4,missed,0
+LES0198,ENR0038,S0038,COURSE007,Daniel Ortega,2026-03-21 18:30:00,2026-03-21 19:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0038/5,upcoming,0
+LES0199,ENR0038,S0038,COURSE007,Daniel Ortega,2026-03-28 18:15:00,2026-03-28 19:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0038/6,upcoming,0
+LES0200,ENR0039,S0039,COURSE011,Iryna Holub,2026-02-21 16:30:00,2026-02-21 17:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0039/1,attended,0
+LES0201,ENR0039,S0039,COURSE011,Iryna Holub,2026-02-28 16:00:00,2026-02-28 16:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0039/2,attended,0
+LES0202,ENR0039,S0039,COURSE011,Iryna Holub,2026-03-07 19:30:00,2026-03-07 20:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0039/3,attended,0
+LES0203,ENR0039,S0039,COURSE011,Iryna Holub,2026-03-14 16:15:00,2026-03-14 17:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0039/4,missed,0
+LES0204,ENR0039,S0039,COURSE011,Iryna Holub,2026-03-21 17:00:00,2026-03-21 17:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0039/5,upcoming,0
+LES0205,ENR0039,S0039,COURSE011,Iryna Holub,2026-03-28 19:15:00,2026-03-28 20:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0039/6,upcoming,0
+LES0206,ENR0040,S0040,COURSE004,Sophie Bennett,2026-02-21 17:30:00,2026-02-21 18:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0040/1,attended,0
+LES0207,ENR0040,S0040,COURSE004,Sophie Bennett,2026-02-28 16:15:00,2026-02-28 17:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0040/2,attended,0
+LES0208,ENR0040,S0040,COURSE004,Sophie Bennett,2026-03-07 17:15:00,2026-03-07 18:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0040/3,attended,0
+LES0209,ENR0040,S0040,COURSE004,Sophie Bennett,2026-03-14 16:30:00,2026-03-14 17:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0040/4,missed,0
+LES0210,ENR0040,S0040,COURSE004,Sophie Bennett,2026-03-21 18:00:00,2026-03-21 18:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0040/5,upcoming,0
+LES0211,ENR0040,S0040,COURSE004,Sophie Bennett,2026-03-28 16:15:00,2026-03-28 17:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0040/6,upcoming,0
+LES0212,ENR0041,S0041,COURSE007,Marta Romanenko,2026-02-21 18:30:00,2026-02-21 19:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0041/1,attended,0
+LES0213,ENR0041,S0041,COURSE007,Marta Romanenko,2026-02-28 17:00:00,2026-02-28 17:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0041/2,attended,0
+LES0214,ENR0041,S0041,COURSE007,Marta Romanenko,2026-03-07 16:30:00,2026-03-07 17:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0041/3,attended,0
+LES0215,ENR0041,S0041,COURSE007,Marta Romanenko,2026-03-14 18:15:00,2026-03-14 19:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0041/4,missed,0
+LES0216,ENR0041,S0041,COURSE007,Marta Romanenko,2026-03-21 17:15:00,2026-03-21 18:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0041/5,upcoming,0
+LES0217,ENR0041,S0041,COURSE007,Marta Romanenko,2026-03-28 19:15:00,2026-03-28 20:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0041/6,upcoming,0
+LES0218,ENR0042,S0042,COURSE011,Olivia Mercer,2026-02-21 18:30:00,2026-02-21 19:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0042/1,attended,0
+LES0219,ENR0042,S0042,COURSE011,Olivia Mercer,2026-02-28 17:15:00,2026-02-28 18:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0042/2,attended,0
+LES0220,ENR0042,S0042,COURSE011,Olivia Mercer,2026-03-07 16:00:00,2026-03-07 16:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0042/3,attended,0
+LES0221,ENR0042,S0042,COURSE011,Olivia Mercer,2026-03-14 18:15:00,2026-03-14 19:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0042/4,missed,0
+LES0222,ENR0042,S0042,COURSE011,Olivia Mercer,2026-03-21 17:30:00,2026-03-21 18:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0042/5,upcoming,0
+LES0223,ENR0042,S0042,COURSE011,Olivia Mercer,2026-03-28 18:00:00,2026-03-28 18:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0042/6,upcoming,0
+LES0224,ENR0043,S0043,COURSE012,Sophie Bennett,2026-02-21 17:15:00,2026-02-21 18:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0043/1,attended,0
+LES0225,ENR0043,S0043,COURSE012,Sophie Bennett,2026-02-28 17:30:00,2026-02-28 18:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0043/2,attended,0
+LES0226,ENR0043,S0043,COURSE012,Sophie Bennett,2026-03-07 16:30:00,2026-03-07 17:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0043/3,attended,0
+LES0227,ENR0043,S0043,COURSE012,Sophie Bennett,2026-03-14 19:15:00,2026-03-14 20:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0043/4,missed,0
+LES0228,ENR0043,S0043,COURSE012,Sophie Bennett,2026-03-21 17:30:00,2026-03-21 18:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0043/5,upcoming,0
+LES0229,ENR0043,S0043,COURSE012,Sophie Bennett,2026-03-28 18:00:00,2026-03-28 18:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0043/6,upcoming,0
+LES0230,ENR0044,S0044,COURSE008,Iryna Holub,2026-02-21 19:15:00,2026-02-21 20:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0044/1,attended,0
+LES0231,ENR0044,S0044,COURSE008,Iryna Holub,2026-02-28 18:30:00,2026-02-28 19:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0044/2,attended,0
+LES0232,ENR0044,S0044,COURSE008,Iryna Holub,2026-03-07 18:00:00,2026-03-07 18:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0044/3,attended,0
+LES0233,ENR0044,S0044,COURSE008,Iryna Holub,2026-03-14 19:15:00,2026-03-14 20:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0044/4,missed,0
+LES0234,ENR0044,S0044,COURSE008,Iryna Holub,2026-03-21 17:15:00,2026-03-21 18:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0044/5,upcoming,0
+LES0235,ENR0044,S0044,COURSE008,Iryna Holub,2026-03-28 16:15:00,2026-03-28 17:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0044/6,upcoming,0
+LES0236,ENR0045,S0045,COURSE011,Taras Melnyk,2026-02-21 16:15:00,2026-02-21 17:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0045/1,attended,0
+LES0237,ENR0045,S0045,COURSE011,Taras Melnyk,2026-02-28 16:00:00,2026-02-28 16:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0045/2,attended,0
+LES0238,ENR0045,S0045,COURSE011,Taras Melnyk,2026-03-07 19:15:00,2026-03-07 20:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0045/3,attended,0
+LES0239,ENR0045,S0045,COURSE011,Taras Melnyk,2026-03-14 16:00:00,2026-03-14 16:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0045/4,missed,0
+LES0240,ENR0045,S0045,COURSE011,Taras Melnyk,2026-03-21 18:30:00,2026-03-21 19:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0045/5,upcoming,0
+LES0241,ENR0045,S0045,COURSE011,Taras Melnyk,2026-03-28 18:30:00,2026-03-28 19:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0045/6,upcoming,0
+LES0242,ENR0046,S0046,COURSE005,Iryna Holub,2026-02-21 16:30:00,2026-02-21 17:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0046/1,attended,0
+LES0243,ENR0046,S0046,COURSE005,Iryna Holub,2026-02-28 19:30:00,2026-02-28 20:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0046/2,attended,0
+LES0244,ENR0046,S0046,COURSE005,Iryna Holub,2026-03-07 18:00:00,2026-03-07 18:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0046/3,attended,0
+LES0245,ENR0046,S0046,COURSE005,Iryna Holub,2026-03-14 16:00:00,2026-03-14 16:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0046/4,missed,0
+LES0246,ENR0046,S0046,COURSE005,Iryna Holub,2026-03-21 16:30:00,2026-03-21 17:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0046/5,upcoming,0
+LES0247,ENR0046,S0046,COURSE005,Iryna Holub,2026-03-28 19:30:00,2026-03-28 20:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0046/6,upcoming,0
+LES0248,ENR0047,S0047,COURSE004,Sophie Bennett,2026-02-21 17:30:00,2026-02-21 18:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0047/1,attended,0
+LES0249,ENR0047,S0047,COURSE004,Sophie Bennett,2026-02-28 18:00:00,2026-02-28 18:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0047/2,attended,0
+LES0250,ENR0047,S0047,COURSE004,Sophie Bennett,2026-03-07 18:00:00,2026-03-07 18:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0047/3,attended,0
+LES0251,ENR0047,S0047,COURSE004,Sophie Bennett,2026-03-14 17:15:00,2026-03-14 18:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0047/4,missed,0
+LES0252,ENR0047,S0047,COURSE004,Sophie Bennett,2026-03-21 16:00:00,2026-03-21 16:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0047/5,upcoming,0
+LES0253,ENR0047,S0047,COURSE004,Sophie Bennett,2026-03-28 16:00:00,2026-03-28 16:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0047/6,upcoming,0
+LES0254,ENR0048,S0048,COURSE010,Olivia Mercer,2026-02-21 17:30:00,2026-02-21 18:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0048/1,attended,0
+LES0255,ENR0048,S0048,COURSE010,Olivia Mercer,2026-02-28 17:00:00,2026-02-28 17:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0048/2,missed,0
+LES0256,ENR0048,S0048,COURSE010,Olivia Mercer,2026-03-07 17:15:00,2026-03-07 18:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0048/3,canceled,0
+LES0257,ENR0049,S0049,COURSE011,Anna Kulik,2026-02-21 17:15:00,2026-02-21 18:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0049/1,attended,0
+LES0258,ENR0049,S0049,COURSE011,Anna Kulik,2026-02-28 17:00:00,2026-02-28 17:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0049/2,attended,0
+LES0259,ENR0049,S0049,COURSE011,Anna Kulik,2026-03-07 18:15:00,2026-03-07 19:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0049/3,attended,0
+LES0260,ENR0049,S0049,COURSE011,Anna Kulik,2026-03-14 19:30:00,2026-03-14 20:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0049/4,missed,0
+LES0261,ENR0049,S0049,COURSE011,Anna Kulik,2026-03-21 17:15:00,2026-03-21 18:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0049/5,upcoming,0
+LES0262,ENR0049,S0049,COURSE011,Anna Kulik,2026-03-28 17:00:00,2026-03-28 17:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0049/6,upcoming,0
+LES0263,ENR0050,S0050,COURSE002,Olivia Mercer,2026-02-21 18:30:00,2026-02-21 19:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0050/1,attended,0
+LES0264,ENR0050,S0050,COURSE002,Olivia Mercer,2026-02-28 19:30:00,2026-02-28 20:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0050/2,attended,0
+LES0265,ENR0050,S0050,COURSE002,Olivia Mercer,2026-03-07 16:30:00,2026-03-07 17:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0050/3,rescheduled,1
+LES0266,ENR0050,S0050,COURSE002,Olivia Mercer,2026-03-14 18:30:00,2026-03-14 19:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0050/4,rescheduled,1
+LES0267,ENR0050,S0050,COURSE002,Olivia Mercer,2026-03-21 16:15:00,2026-03-21 17:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0050/5,upcoming,0
+LES0268,ENR0050,S0050,COURSE002,Olivia Mercer,2026-03-28 19:00:00,2026-03-28 19:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0050/6,upcoming,0
+LES0269,ENR0051,S0051,COURSE004,Taras Melnyk,2026-02-21 19:00:00,2026-02-21 19:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0051/1,attended,0
+LES0270,ENR0051,S0051,COURSE004,Taras Melnyk,2026-02-28 18:00:00,2026-02-28 18:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0051/2,attended,0
+LES0271,ENR0051,S0051,COURSE004,Taras Melnyk,2026-03-07 17:15:00,2026-03-07 18:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0051/3,attended,0
+LES0272,ENR0051,S0051,COURSE004,Taras Melnyk,2026-03-14 19:30:00,2026-03-14 20:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0051/4,missed,0
+LES0273,ENR0051,S0051,COURSE004,Taras Melnyk,2026-03-21 18:30:00,2026-03-21 19:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0051/5,upcoming,0
+LES0274,ENR0051,S0051,COURSE004,Taras Melnyk,2026-03-28 16:00:00,2026-03-28 16:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0051/6,upcoming,0
+LES0275,ENR0052,S0052,COURSE001,Taras Melnyk,2026-02-21 16:30:00,2026-02-21 17:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0052/1,attended,0
+LES0276,ENR0052,S0052,COURSE001,Taras Melnyk,2026-02-28 18:30:00,2026-02-28 19:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0052/2,missed,0
+LES0277,ENR0052,S0052,COURSE001,Taras Melnyk,2026-03-07 17:00:00,2026-03-07 17:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0052/3,canceled,0
+LES0278,ENR0053,S0053,COURSE003,Daniel Ortega,2026-02-21 16:15:00,2026-02-21 17:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0053/1,attended,0
+LES0279,ENR0053,S0053,COURSE003,Daniel Ortega,2026-02-28 17:00:00,2026-02-28 17:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0053/2,attended,0
+LES0280,ENR0053,S0053,COURSE003,Daniel Ortega,2026-03-07 17:30:00,2026-03-07 18:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0053/3,attended,0
+LES0281,ENR0053,S0053,COURSE003,Daniel Ortega,2026-03-14 16:15:00,2026-03-14 17:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0053/4,missed,0
+LES0282,ENR0053,S0053,COURSE003,Daniel Ortega,2026-03-21 18:15:00,2026-03-21 19:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0053/5,upcoming,0
+LES0283,ENR0053,S0053,COURSE003,Daniel Ortega,2026-03-28 16:15:00,2026-03-28 17:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0053/6,upcoming,0
+LES0284,ENR0054,S0054,COURSE005,Nina Kovacs,2026-02-21 17:00:00,2026-02-21 17:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0054/1,attended,0
+LES0285,ENR0054,S0054,COURSE005,Nina Kovacs,2026-02-28 18:30:00,2026-02-28 19:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0054/2,attended,0
+LES0286,ENR0054,S0054,COURSE005,Nina Kovacs,2026-03-07 18:15:00,2026-03-07 19:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0054/3,attended,0
+LES0287,ENR0054,S0054,COURSE005,Nina Kovacs,2026-03-14 18:15:00,2026-03-14 19:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0054/4,missed,0
+LES0288,ENR0054,S0054,COURSE005,Nina Kovacs,2026-03-21 17:30:00,2026-03-21 18:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0054/5,upcoming,0
+LES0289,ENR0054,S0054,COURSE005,Nina Kovacs,2026-03-28 19:00:00,2026-03-28 19:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0054/6,upcoming,0
+LES0290,ENR0055,S0055,COURSE004,Marta Romanenko,2026-02-21 17:30:00,2026-02-21 18:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0055/1,attended,0
+LES0291,ENR0055,S0055,COURSE004,Marta Romanenko,2026-02-28 19:00:00,2026-02-28 19:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0055/2,attended,0
+LES0292,ENR0055,S0055,COURSE004,Marta Romanenko,2026-03-07 18:15:00,2026-03-07 19:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0055/3,attended,0
+LES0293,ENR0055,S0055,COURSE004,Marta Romanenko,2026-03-14 18:00:00,2026-03-14 18:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0055/4,missed,0
+LES0294,ENR0055,S0055,COURSE004,Marta Romanenko,2026-03-21 17:00:00,2026-03-21 17:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0055/5,upcoming,0
+LES0295,ENR0055,S0055,COURSE004,Marta Romanenko,2026-03-28 16:00:00,2026-03-28 16:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0055/6,upcoming,0
+LES0296,ENR0056,S0056,COURSE005,Nina Kovacs,2026-02-21 18:30:00,2026-02-21 19:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0056/1,attended,0
+LES0297,ENR0056,S0056,COURSE005,Nina Kovacs,2026-02-28 19:00:00,2026-02-28 19:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0056/2,attended,0
+LES0298,ENR0056,S0056,COURSE005,Nina Kovacs,2026-03-07 17:30:00,2026-03-07 18:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0056/3,attended,0
+LES0299,ENR0056,S0056,COURSE005,Nina Kovacs,2026-03-14 16:15:00,2026-03-14 17:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0056/4,attended,0
+LES0300,ENR0057,S0057,COURSE002,Olivia Mercer,2026-02-21 16:00:00,2026-02-21 16:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0057/1,attended,0
+LES0301,ENR0057,S0057,COURSE002,Olivia Mercer,2026-02-28 16:30:00,2026-02-28 17:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0057/2,attended,0
+LES0302,ENR0057,S0057,COURSE002,Olivia Mercer,2026-03-07 16:30:00,2026-03-07 17:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0057/3,attended,0
+LES0303,ENR0057,S0057,COURSE002,Olivia Mercer,2026-03-14 18:15:00,2026-03-14 19:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0057/4,missed,0
+LES0304,ENR0057,S0057,COURSE002,Olivia Mercer,2026-03-21 16:00:00,2026-03-21 16:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0057/5,upcoming,0
+LES0305,ENR0057,S0057,COURSE002,Olivia Mercer,2026-03-28 16:15:00,2026-03-28 17:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0057/6,upcoming,0
+LES0306,ENR0058,S0058,COURSE003,Taras Melnyk,2026-02-21 19:30:00,2026-02-21 20:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0058/1,attended,0
+LES0307,ENR0058,S0058,COURSE003,Taras Melnyk,2026-02-28 19:30:00,2026-02-28 20:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0058/2,attended,0
+LES0308,ENR0058,S0058,COURSE003,Taras Melnyk,2026-03-07 18:30:00,2026-03-07 19:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0058/3,attended,0
+LES0309,ENR0058,S0058,COURSE003,Taras Melnyk,2026-03-14 16:30:00,2026-03-14 17:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0058/4,missed,0
+LES0310,ENR0058,S0058,COURSE003,Taras Melnyk,2026-03-21 19:00:00,2026-03-21 19:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0058/5,upcoming,0
+LES0311,ENR0058,S0058,COURSE003,Taras Melnyk,2026-03-28 17:30:00,2026-03-28 18:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0058/6,upcoming,0
+LES0312,ENR0059,S0059,COURSE010,Taras Melnyk,2026-02-21 16:15:00,2026-02-21 17:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0059/1,attended,0
+LES0313,ENR0059,S0059,COURSE010,Taras Melnyk,2026-02-28 17:30:00,2026-02-28 18:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0059/2,attended,0
+LES0314,ENR0059,S0059,COURSE010,Taras Melnyk,2026-03-07 19:15:00,2026-03-07 20:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0059/3,attended,0
+LES0315,ENR0059,S0059,COURSE010,Taras Melnyk,2026-03-14 16:00:00,2026-03-14 16:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0059/4,missed,0
+LES0316,ENR0059,S0059,COURSE010,Taras Melnyk,2026-03-21 17:30:00,2026-03-21 18:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0059/5,upcoming,0
+LES0317,ENR0059,S0059,COURSE010,Taras Melnyk,2026-03-28 19:00:00,2026-03-28 19:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0059/6,upcoming,0
+LES0318,ENR0060,S0060,COURSE001,Marta Romanenko,2026-02-21 18:00:00,2026-02-21 18:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0060/1,attended,0
+LES0319,ENR0060,S0060,COURSE001,Marta Romanenko,2026-02-28 18:30:00,2026-02-28 19:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0060/2,attended,0
+LES0320,ENR0060,S0060,COURSE001,Marta Romanenko,2026-03-07 17:30:00,2026-03-07 18:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0060/3,attended,0
+LES0321,ENR0060,S0060,COURSE001,Marta Romanenko,2026-03-14 18:30:00,2026-03-14 19:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0060/4,missed,0
+LES0322,ENR0060,S0060,COURSE001,Marta Romanenko,2026-03-21 17:30:00,2026-03-21 18:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0060/5,upcoming,0
+LES0323,ENR0060,S0060,COURSE001,Marta Romanenko,2026-03-28 19:00:00,2026-03-28 19:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0060/6,upcoming,0
+LES0324,ENR0061,S0061,COURSE007,Noah Kim,2026-02-21 17:30:00,2026-02-21 18:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0061/1,attended,0
+LES0325,ENR0061,S0061,COURSE007,Noah Kim,2026-02-28 16:30:00,2026-02-28 17:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0061/2,attended,0
+LES0326,ENR0061,S0061,COURSE007,Noah Kim,2026-03-07 18:00:00,2026-03-07 18:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0061/3,attended,0
+LES0327,ENR0061,S0061,COURSE007,Noah Kim,2026-03-14 19:30:00,2026-03-14 20:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0061/4,missed,0
+LES0328,ENR0061,S0061,COURSE007,Noah Kim,2026-03-21 18:15:00,2026-03-21 19:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0061/5,upcoming,0
+LES0329,ENR0061,S0061,COURSE007,Noah Kim,2026-03-28 18:00:00,2026-03-28 18:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0061/6,upcoming,0
+LES0330,ENR0062,S0062,COURSE001,Victor Adams,2026-02-21 17:30:00,2026-02-21 18:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0062/1,attended,0
+LES0331,ENR0062,S0062,COURSE001,Victor Adams,2026-02-28 17:00:00,2026-02-28 17:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0062/2,missed,0
+LES0332,ENR0062,S0062,COURSE001,Victor Adams,2026-03-07 17:15:00,2026-03-07 18:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0062/3,canceled,0
+LES0333,ENR0063,S0063,COURSE005,Noah Kim,2026-02-21 18:15:00,2026-02-21 19:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0063/1,attended,0
+LES0334,ENR0063,S0063,COURSE005,Noah Kim,2026-02-28 16:15:00,2026-02-28 17:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0063/2,attended,0
+LES0335,ENR0063,S0063,COURSE005,Noah Kim,2026-03-07 16:00:00,2026-03-07 16:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0063/3,rescheduled,1
+LES0336,ENR0063,S0063,COURSE005,Noah Kim,2026-03-14 18:30:00,2026-03-14 19:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0063/4,rescheduled,1
+LES0337,ENR0063,S0063,COURSE005,Noah Kim,2026-03-21 17:15:00,2026-03-21 18:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0063/5,upcoming,0
+LES0338,ENR0063,S0063,COURSE005,Noah Kim,2026-03-28 18:30:00,2026-03-28 19:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0063/6,upcoming,0
+LES0339,ENR0064,S0064,COURSE003,Taras Melnyk,2026-02-21 19:15:00,2026-02-21 20:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0064/1,attended,0
+LES0340,ENR0064,S0064,COURSE003,Taras Melnyk,2026-02-28 19:00:00,2026-02-28 19:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0064/2,attended,0
+LES0341,ENR0064,S0064,COURSE003,Taras Melnyk,2026-03-07 18:30:00,2026-03-07 19:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0064/3,rescheduled,1
+LES0342,ENR0064,S0064,COURSE003,Taras Melnyk,2026-03-14 17:15:00,2026-03-14 18:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0064/4,rescheduled,1
+LES0343,ENR0064,S0064,COURSE003,Taras Melnyk,2026-03-21 18:15:00,2026-03-21 19:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0064/5,upcoming,0
+LES0344,ENR0064,S0064,COURSE003,Taras Melnyk,2026-03-28 17:30:00,2026-03-28 18:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0064/6,upcoming,0
+LES0345,ENR0065,S0065,COURSE006,Anna Kulik,2026-02-21 16:15:00,2026-02-21 17:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0065/1,attended,0
+LES0346,ENR0065,S0065,COURSE006,Anna Kulik,2026-02-28 18:30:00,2026-02-28 19:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0065/2,attended,0
+LES0347,ENR0065,S0065,COURSE006,Anna Kulik,2026-03-07 17:00:00,2026-03-07 17:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0065/3,attended,0
+LES0348,ENR0065,S0065,COURSE006,Anna Kulik,2026-03-14 17:30:00,2026-03-14 18:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0065/4,attended,0
+LES0349,ENR0066,S0066,COURSE006,Sophie Bennett,2026-02-21 19:00:00,2026-02-21 19:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0066/1,attended,0
+LES0350,ENR0066,S0066,COURSE006,Sophie Bennett,2026-02-28 18:00:00,2026-02-28 18:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0066/2,attended,0
+LES0351,ENR0066,S0066,COURSE006,Sophie Bennett,2026-03-07 18:00:00,2026-03-07 18:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0066/3,attended,0
+LES0352,ENR0066,S0066,COURSE006,Sophie Bennett,2026-03-14 17:00:00,2026-03-14 17:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0066/4,missed,0
+LES0353,ENR0066,S0066,COURSE006,Sophie Bennett,2026-03-21 17:30:00,2026-03-21 18:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0066/5,upcoming,0
+LES0354,ENR0066,S0066,COURSE006,Sophie Bennett,2026-03-28 19:30:00,2026-03-28 20:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0066/6,upcoming,0
+LES0355,ENR0067,S0067,COURSE009,Sophie Bennett,2026-02-21 19:15:00,2026-02-21 20:10:00,group_live,Google Meet,https://meet.ai-school.demo/enr0067/1,attended,0
+LES0356,ENR0067,S0067,COURSE009,Sophie Bennett,2026-02-28 17:30:00,2026-02-28 18:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0067/2,missed,0
+LES0357,ENR0067,S0067,COURSE009,Sophie Bennett,2026-03-07 19:00:00,2026-03-07 19:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0067/3,canceled,0
+LES0358,ENR0068,S0068,COURSE006,Olivia Mercer,2026-02-21 19:15:00,2026-02-21 20:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0068/1,attended,0
+LES0359,ENR0068,S0068,COURSE006,Olivia Mercer,2026-02-28 19:00:00,2026-02-28 19:55:00,group_live,Zoom,https://meet.ai-school.demo/enr0068/2,attended,0
+LES0360,ENR0068,S0068,COURSE006,Olivia Mercer,2026-03-07 18:15:00,2026-03-07 19:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0068/3,attended,0
+LES0361,ENR0068,S0068,COURSE006,Olivia Mercer,2026-03-14 17:30:00,2026-03-14 18:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0068/4,missed,0
+LES0362,ENR0068,S0068,COURSE006,Olivia Mercer,2026-03-21 19:30:00,2026-03-21 20:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0068/5,upcoming,0
+LES0363,ENR0068,S0068,COURSE006,Olivia Mercer,2026-03-28 16:30:00,2026-03-28 17:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0068/6,upcoming,0
+LES0364,ENR0069,S0069,COURSE006,Nina Kovacs,2026-02-21 16:30:00,2026-02-21 17:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0069/1,attended,0
+LES0365,ENR0069,S0069,COURSE006,Nina Kovacs,2026-02-28 16:30:00,2026-02-28 17:25:00,group_live,Google Meet,https://meet.ai-school.demo/enr0069/2,attended,0
+LES0366,ENR0069,S0069,COURSE006,Nina Kovacs,2026-03-07 19:30:00,2026-03-07 20:25:00,group_live,Zoom,https://meet.ai-school.demo/enr0069/3,attended,0
+LES0367,ENR0069,S0069,COURSE006,Nina Kovacs,2026-03-14 19:00:00,2026-03-14 19:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0069/4,missed,0
+LES0368,ENR0069,S0069,COURSE006,Nina Kovacs,2026-03-21 16:15:00,2026-03-21 17:10:00,group_live,Zoom,https://meet.ai-school.demo/enr0069/5,upcoming,0
+LES0369,ENR0069,S0069,COURSE006,Nina Kovacs,2026-03-28 16:00:00,2026-03-28 16:55:00,group_live,Google Meet,https://meet.ai-school.demo/enr0069/6,upcoming,0

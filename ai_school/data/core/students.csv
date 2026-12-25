@@ -1,0 +1,70 @@
+student_id,guardian_id,full_name,birth_date,grade_level,english_level,timezone,status,created_at,learning_goal
+S0001,G0001,Ethan Miller,2015-07-08,Grade 4,A1,Europe/Kyiv,active,2025-09-03 13:35:00,Speak English with confidence in class
+S0002,G0002,Sofia Rivera,2014-11-19,Grade 5,A2,Europe/Kyiv,active,2025-07-12 13:35:00,Keep pace with advanced school math
+S0003,G0003,Danylo Petrenko,2013-03-22,Grade 6,B1,Europe/Kyiv,active,2025-08-01 13:15:00,Receive invoices for company reimbursement
+S0004,G0004,Aarav Shah,2016-01-15,Grade 3,A1,Europe/Kyiv,active,2025-10-03 13:25:00,Pause classes for a family trip and keep seat
+S0005,G0005,Chloe Lee,2015-04-02,Grade 4,A2,Europe/Kyiv,active,2025-10-19 13:05:00,Catch up after missed lessons
+S0006,G0006,Mia Novak,2017-09-29,Grade 2,A1,Europe/Kyiv,active,2025-12-17 13:35:00,Keep parent and student profiles linked correctly
+S0007,G0007,Ava Johnson,2012-08-12,Grade 7,B1,Europe/Kyiv,active,2025-08-02 13:05:00,Downgrade from exam prep to core math
+S0008,G0008,Mark Kovalenko,2016-05-05,Grade 3,A1,Europe/Kyiv,inactive,2026-01-26 13:35:00,Cancel during trial and refund first charge
+S0009,G0009,Aaron Giles,2017-11-15,Grade 3,A1,Europe/Kyiv,active,2026-01-26 15:40:00,Develop coding basics and logic
+S0010,G0010,Madison Hess,2011-02-12,Grade 9,B1,Europe/Kyiv,active,2025-02-03 20:00:00,Speak English at A2 level
+S0011,G0011,Manuel Smith,2016-05-21,Grade 5,A1,Europe/Kyiv,active,2025-08-31 15:30:00,Improve confidence in live lessons
+S0012,G0012,Scott Robertson,2013-07-08,Grade 3,A2,Europe/Kyiv,active,2025-04-14 18:00:00,Develop coding basics and logic
+S0013,G0013,Philip Phillips,2011-11-18,Grade 8,A2,Europe/Kyiv,active,2025-06-01 12:30:00,Improve confidence in live lessons
+S0014,G0013,Emily Phillips,2015-06-11,Grade 9,A1,Europe/Kyiv,graduated,2025-06-02 12:30:00,Prepare for international school entry
+S0015,G0014,Ashley Harris,2016-10-02,Grade 2,Starter,Europe/Kyiv,active,2025-07-15 13:40:00,Prepare for international school entry
+S0016,G0014,Patrick Harris,2012-05-22,Grade 8,A2,Europe/Kyiv,inactive,2025-07-16 13:40:00,Prepare for school math exams
+S0017,G0015,Trevor Mays,2015-10-05,Grade 9,A1,Europe/Kyiv,graduated,2025-07-25 18:20:00,Prepare for school math exams
+S0018,G0016,Kristen Franco,2013-06-23,Grade 2,A2,Europe/Kyiv,active,2025-09-09 13:20:00,Speak English at A2 level
+S0019,G0017,Travis Krause,2014-09-05,Grade 8,A2,Europe/Kyiv,graduated,2025-11-01 16:40:00,Build reading stamina and vocabulary
+S0020,G0018,Melissa Jensen,2016-05-09,Grade 3,Starter,Europe/Kyiv,active,2025-04-28 14:50:00,Develop coding basics and logic
+S0021,G0019,Ricky Lee,2014-02-24,Grade 2,B1,Europe/Kyiv,active,2025-09-13 18:20:00,Build reading stamina and vocabulary
+S0022,G0020,Chad Boyd,2018-08-19,Grade 8,Starter,Europe/Kyiv,inactive,2026-01-13 16:50:00,Prepare for school math exams
+S0023,G0020,Monica Boyd,2018-11-07,Grade 4,Starter,Europe/Kyiv,active,2026-01-14 16:50:00,Improve confidence in live lessons
+S0024,G0021,Stephanie Powell,2016-02-24,Grade 8,Starter,Europe/Kyiv,active,2025-02-07 20:40:00,Prepare for international school entry
+S0025,G0021,William Powell,2017-03-02,Grade 7,A1,Europe/Kyiv,active,2025-02-08 20:40:00,Develop coding basics and logic
+S0026,G0022,Timothy Dunn,2017-06-01,Grade 4,A2,Europe/Kyiv,active,2025-12-26 17:50:00,Speak English at A2 level
+S0027,G0022,Ruth Dunn,2019-06-14,Grade 2,A2,Europe/Kyiv,active,2025-12-27 17:50:00,Prepare for international school entry
+S0028,G0023,Joshua Watts,2011-11-19,Grade 9,B1,Europe/Kyiv,graduated,2025-09-21 19:00:00,Build reading stamina and vocabulary
+S0029,G0024,Samuel Taylor,2014-03-21,Grade 6,A1,Europe/Kyiv,active,2025-09-02 11:50:00,Build reading stamina and vocabulary
+S0030,G0024,Megan Taylor,2019-12-24,Grade 7,A1,Europe/Kyiv,active,2025-09-03 11:50:00,Develop coding basics and logic
+S0031,G0025,Nichole Waters,2014-05-12,Grade 3,Starter,Europe/Kyiv,active,2025-08-27 09:20:00,Speak English at A2 level
+S0032,G0026,Emily Murphy,2017-06-02,Grade 2,Starter,Europe/Kyiv,graduated,2025-07-15 19:10:00,Prepare for school math exams
+S0033,G0027,Stacey Cox,2013-12-07,Grade 8,A1,Europe/Kyiv,active,2025-06-06 16:50:00,Improve confidence in live lessons
+S0034,G0028,Mark Bowman,2018-12-05,Grade 4,Starter,Europe/Kyiv,active,2026-01-20 14:30:00,Speak English at A2 level
+S0035,G0029,Stephen Anderson,2019-06-22,Grade 4,A1,Europe/Kyiv,active,2025-10-07 09:50:00,Speak English at A2 level
+S0036,G0029,Meagan Anderson,2015-06-23,Grade 4,B1,Europe/Kyiv,active,2025-10-08 09:50:00,Prepare for international school entry
+S0037,G0030,Samantha Diaz,2011-10-07,Grade 8,Starter,Europe/Kyiv,active,2025-10-13 16:10:00,Prepare for school math exams
+S0038,G0030,Sarah Diaz,2018-05-10,Grade 3,A2,Europe/Kyiv,active,2025-10-14 16:10:00,Develop coding basics and logic
+S0039,G0031,Sarah MD,2017-05-12,Grade 2,A1,Europe/Kyiv,active,2026-02-08 12:10:00,Develop coding basics and logic
+S0040,G0032,Christopher Ferguson,2016-03-13,Grade 6,A2,Europe/Kyiv,active,2025-11-29 15:40:00,Speak English at A2 level
+S0041,G0033,Samantha Rodgers,2014-02-01,Grade 4,Starter,Europe/Kyiv,active,2025-12-15 17:30:00,Develop coding basics and logic
+S0042,G0033,Lisa Rodgers,2011-05-22,Grade 8,A2,Europe/Kyiv,active,2025-12-16 17:30:00,Speak English at A2 level
+S0043,G0034,Carla Gordon,2014-12-04,Grade 4,A2,Europe/Kyiv,active,2025-11-22 17:50:00,Speak English at A2 level
+S0044,G0034,Laura Gordon,2011-06-01,Grade 5,Starter,Europe/Kyiv,active,2025-11-23 17:50:00,Prepare for school math exams
+S0045,G0035,Amanda Kirk,2019-07-03,Grade 8,A1,Europe/Kyiv,active,2025-12-16 17:20:00,Develop coding basics and logic
+S0046,G0035,Gabriel Kirk,2012-02-12,Grade 2,Starter,Europe/Kyiv,active,2025-12-17 17:20:00,Improve confidence in live lessons
+S0047,G0036,Edgar Harris,2012-01-04,Grade 2,B1,Europe/Kyiv,active,2026-02-18 20:10:00,Prepare for international school entry
+S0048,G0037,Ronald MD,2017-06-08,Grade 6,A1,Europe/Kyiv,inactive,2025-05-05 20:10:00,Improve confidence in live lessons
+S0049,G0038,Albert Weaver,2019-11-22,Grade 2,B1,Europe/Kyiv,active,2025-09-27 12:30:00,Develop coding basics and logic
+S0050,G0038,Meghan Weaver,2014-02-17,Grade 6,A2,Europe/Kyiv,active,2025-09-28 12:30:00,Develop coding basics and logic
+S0051,G0039,Megan Hernandez,2012-05-25,Grade 4,A1,Europe/Kyiv,active,2025-03-19 14:20:00,Prepare for school math exams
+S0052,G0039,Eric Hernandez,2014-09-24,Grade 3,Starter,Europe/Kyiv,active,2025-03-20 14:20:00,Prepare for school math exams
+S0053,G0040,Debra Solis,2017-02-11,Grade 3,A1,Europe/Kyiv,active,2025-10-15 15:40:00,Prepare for international school entry
+S0054,G0041,Robert George,2019-08-15,Grade 3,A2,Europe/Kyiv,active,2025-07-02 09:20:00,Speak English at A2 level
+S0055,G0041,Blake George,2017-04-04,Grade 5,Starter,Europe/Kyiv,active,2025-07-03 09:20:00,Build reading stamina and vocabulary
+S0056,G0042,Cody Fowler,2011-05-04,Grade 7,A2,Europe/Kyiv,active,2025-07-25 16:50:00,Prepare for international school entry
+S0057,G0043,Erin Richardson,2015-08-12,Grade 4,A2,Europe/Kyiv,active,2025-10-14 15:30:00,Speak English at A2 level
+S0058,G0044,William Houston,2018-12-04,Grade 9,B1,Europe/Kyiv,active,2025-10-27 11:00:00,Build reading stamina and vocabulary
+S0059,G0044,Christine Houston,2015-11-06,Grade 7,A2,Europe/Kyiv,active,2025-10-28 11:00:00,Speak English at A2 level
+S0060,G0045,Lauren Wyatt,2013-08-08,Grade 2,A1,Europe/Kyiv,active,2026-01-22 20:30:00,Develop coding basics and logic
+S0061,G0046,Nicholas Grant,2013-09-16,Grade 7,Starter,Europe/Kyiv,active,2025-02-28 16:50:00,Prepare for international school entry
+S0062,G0047,Blake Griffin,2016-07-02,Grade 6,A2,Europe/Kyiv,inactive,2025-08-14 13:50:00,Improve confidence in live lessons
+S0063,G0048,Gina Lopez,2017-09-09,Grade 8,A1,Europe/Kyiv,active,2025-06-25 11:30:00,Speak English at A2 level
+S0064,G0048,Alicia Lopez,2012-10-18,Grade 6,A2,Europe/Kyiv,active,2025-06-26 11:30:00,Develop coding basics and logic
+S0065,G0049,Timothy Wheeler,2016-08-23,Grade 6,A1,Europe/Kyiv,active,2026-01-27 20:50:00,Prepare for international school entry
+S0066,G0050,Jessica Davis,2013-08-05,Grade 9,A1,Europe/Kyiv,active,2025-11-26 14:10:00,Build reading stamina and vocabulary
+S0067,G0050,Caroline Davis,2013-06-17,Grade 4,A1,Europe/Kyiv,inactive,2025-11-27 14:10:00,Develop coding basics and logic
+S0068,G0051,Larry James,2015-06-02,Grade 8,A1,Europe/Kyiv,active,2025-07-30 10:10:00,Build reading stamina and vocabulary
+S0069,G0052,Renee Campbell,2013-06-17,Grade 5,A2,Europe/Kyiv,active,2025-12-20 18:40:00,Improve confidence in live lessons

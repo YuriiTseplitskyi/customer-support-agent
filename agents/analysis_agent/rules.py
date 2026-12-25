@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import re
-from collections import Counter
 from collections.abc import Callable
 from typing import Any
 
@@ -1041,5 +1040,3 @@ def build_worker_package(
         "suggested_constraints": suggested_constraints,
         "suggested_worker_instruction": suggested_instruction.model_dump(),
     }
-def build_reason_counter(reasons: list[dict[str, Any]]) -> dict[str, int]:
-    return dict(Counter(reason["code"] for reason in reasons))

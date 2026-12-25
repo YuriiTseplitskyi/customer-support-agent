@@ -1,0 +1,13 @@
+course_id,course_code,subject,title,level,delivery_mode,lesson_duration_min,lessons_per_week,monthly_price_usd,trial_available,certificate_eligible,support_contact_group
+COURSE001,ENG-A1-FOUND,English,English Foundations A1,A1,live_group,50,2,79,yes,yes,language-programs
+COURSE002,ENG-A2-BUILD,English,English Builders A2,A2,live_group,50,2,89,yes,yes,language-programs
+COURSE003,ENG-B1-SPEAK,English,English Speakers B1,B1,live_group,50,2,99,yes,yes,language-programs
+COURSE004,MATH-G3-EXP,Math,Math Explorers Grade 3,Grade 3,live_group,55,2,74,yes,no,elementary-programs
+COURSE005,MATH-G5-FOCUS,Math,Math Focus Grade 5,Grade 5,live_group,55,2,84,yes,no,elementary-programs
+COURSE006,SCI-G4-LAB,Science,Science Lab Grade 4,Grade 4,live_group,55,1,69,yes,no,stem-programs
+COURSE007,CODE-PY-START,Coding,Python Basics for Kids,Beginner,live_group,60,2,109,yes,yes,stem-programs
+COURSE008,READ-G2-CLUB,Reading,Reading Club Grade 2,Grade 2,live_group,45,2,59,yes,no,literacy-programs
+COURSE009,UKR-LIT-JR,Literature,Ukrainian Literature Junior,Junior,live_group,50,1,64,yes,no,language-programs
+COURSE010,CHESS-START,Chess,Chess Tactics Starter,Starter,live_group,45,1,55,yes,no,enrichment-programs
+COURSE011,ART-CREATIVE,Art,Creative Art Studio,Mixed,live_group,50,1,58,yes,no,enrichment-programs
+COURSE012,SAT-MATH-PREP,Math,SAT Math Prep,Advanced,live_group,70,2,129,no,yes,exam-prep

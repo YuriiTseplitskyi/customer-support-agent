@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import UTC, datetime
 
 from agents.analysis_agent.contracts import AnalysisTurnInput, DialogueMessage, SupportAgentSnapshot, WorkerDecision
@@ -12,8 +13,16 @@ from .store import ConversationRecord, ConversationStore
 
 
 class AppOrchestrator:
-    def __init__(self, store: ConversationStore):
+    def __init__(
+        self,
+        store: ConversationStore,
+        *,
+        support_service_factory: Callable[[], SupportAgentService] = SupportAgentService.from_env,
+        analysis_service_factory: Callable[[], AnalysisAgentService] = AnalysisAgentService.from_env,
+    ):
         self.store = store
+        self._support_service = support_service_factory
+        self._analysis_service = analysis_service_factory
 
     @staticmethod
     def _sanitize_user_message(message: str) -> str:
@@ -23,7 +32,7 @@ class AppOrchestrator:
         record = self.store.get(conversation_id)
         record.messages.append(DialogueMessage(role="user", content=message))
 
-        with SupportAgentService.from_env() as support_service:
+        with self._support_service() as support_service:
             support_output = support_service.invoke(
                 SupportTurnInput(
                     conversation_id=record.conversation_id,
@@ -46,7 +55,7 @@ class AppOrchestrator:
 
         record.support_state = support_output.model_dump(mode="json")
 
-        with AnalysisAgentService.from_env() as analysis_service:
+        with self._analysis_service() as analysis_service:
             analysis_output = analysis_service.invoke(
                 AnalysisTurnInput(
                     conversation_id=record.conversation_id,
@@ -69,7 +78,7 @@ class AppOrchestrator:
         record = self.store.get(conversation_id)
         opened_decision = WorkerDecision(action="opened", notes=["Support worker started review."])
 
-        with AnalysisAgentService.from_env() as analysis_service:
+        with self._analysis_service() as analysis_service:
             analysis_output = analysis_service.invoke(
                 AnalysisTurnInput(
                     conversation_id=record.conversation_id,
@@ -87,7 +96,7 @@ class AppOrchestrator:
         record.worker_decisions.append(opened_decision.model_dump(mode="json"))
         record.worker_instruction_history.append(instruction.model_dump(mode="json"))
 
-        with SupportAgentService.from_env() as support_service:
+        with self._support_service() as support_service:
             support_output = support_service.invoke(
                 SupportTurnInput(
                     conversation_id=record.conversation_id,
@@ -144,7 +153,7 @@ class AppOrchestrator:
             notes=notes or ["Support worker marked the conversation as resolved."],
         )
 
-        with AnalysisAgentService.from_env() as analysis_service:
+        with self._analysis_service() as analysis_service:
             analysis_output = analysis_service.invoke(
                 AnalysisTurnInput(
                     conversation_id=record.conversation_id,
@@ -183,7 +192,7 @@ class AppOrchestrator:
 
     def _resume_monitoring(self, *, record: ConversationRecord, note: str) -> ConversationRecord:
         resume_decision = WorkerDecision(action="resume_monitoring", notes=[note])
-        with AnalysisAgentService.from_env() as analysis_service:
+        with self._analysis_service() as analysis_service:
             analysis_output = analysis_service.invoke(
                 AnalysisTurnInput(
                     conversation_id=record.conversation_id,

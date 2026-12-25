@@ -1,0 +1,259 @@
+attendance_id,lesson_id,student_id,joined_at,left_at,attendance_status,absence_reason,homework_submitted,teacher_mark
+AT0001,LES0001,S0001,2026-02-21 17:31:00,2026-02-21 18:25:00,attended,,no,excellent
+AT0002,LES0002,S0001,2026-02-28 16:17:00,2026-02-28 17:10:00,attended,,yes,excellent
+AT0003,LES0003,S0001,2026-03-07 17:18:00,2026-03-07 18:08:00,attended,,no,needs_practice
+AT0004,LES0004,S0001,,,missed,family_schedule_conflict,no,n/a
+AT0005,LES0007,S0002,2026-02-21 19:32:00,2026-02-21 20:19:00,attended,,yes,needs_practice
+AT0006,LES0008,S0002,2026-02-28 18:00:00,2026-02-28 18:53:00,attended,,no,needs_practice
+AT0007,LES0009,S0002,2026-03-07 17:16:00,2026-03-07 18:10:00,attended,,yes,solid
+AT0008,LES0010,S0002,,,missed,family_schedule_conflict,no,n/a
+AT0009,LES0013,S0003,2026-02-21 18:35:00,2026-02-21 19:23:00,attended,,yes,solid
+AT0010,LES0014,S0003,2026-02-28 16:01:00,2026-02-28 16:53:00,attended,,yes,excellent
+AT0011,LES0015,S0003,2026-03-07 16:16:00,2026-03-07 17:04:00,attended,,no,n/a
+AT0012,LES0016,S0003,,,missed,family_schedule_conflict,no,n/a
+AT0013,LES0019,S0004,2026-02-21 17:03:00,2026-02-21 17:51:00,attended,,yes,solid
+AT0014,LES0020,S0004,2026-02-28 18:32:00,2026-02-28 19:19:00,attended,,yes,n/a
+AT0015,LES0021,S0004,2026-03-07 16:35:00,2026-03-07 17:19:00,rescheduled,,no,n/a
+AT0016,LES0022,S0004,2026-03-14 16:00:00,2026-03-14 16:49:00,rescheduled,,no,n/a
+AT0017,LES0025,S0005,2026-02-21 16:15:00,2026-02-21 17:04:00,attended,,yes,solid
+AT0018,LES0026,S0005,,,no_show,family_schedule_conflict,no,n/a
+AT0019,LES0027,S0005,2026-03-07 16:00:00,2026-03-07 16:51:00,rescheduled,,no,n/a
+AT0020,LES0028,S0005,2026-03-14 17:03:00,2026-03-14 17:49:00,attended,,yes,needs_practice
+AT0021,LES0031,S0006,2026-02-21 19:18:00,2026-02-21 20:08:00,attended,,yes,n/a
+AT0022,LES0032,S0006,2026-02-28 16:20:00,2026-02-28 17:06:00,attended,,yes,needs_practice
+AT0023,LES0033,S0006,2026-03-07 16:30:00,2026-03-07 17:23:00,attended,,yes,n/a
+AT0024,LES0034,S0006,,,missed,family_schedule_conflict,no,n/a
+AT0025,LES0037,S0007,2026-02-21 16:02:00,2026-02-21 16:51:00,attended,,yes,n/a
+AT0026,LES0038,S0007,2026-02-28 17:38:00,2026-02-28 18:21:00,attended,,yes,needs_practice
+AT0027,LES0039,S0007,2026-03-07 16:23:00,2026-03-07 17:08:00,attended,,no,n/a
+AT0028,LES0040,S0007,,,missed,family_schedule_conflict,no,n/a
+AT0029,LES0043,S0008,2026-02-21 17:03:00,2026-02-21 17:55:00,attended,,yes,n/a
+AT0030,LES0044,S0008,,,missed,family_schedule_conflict,no,n/a
+AT0031,LES0046,S0009,2026-02-21 17:20:00,2026-02-21 18:10:00,attended,,yes,n/a
+AT0032,LES0047,S0009,2026-02-28 18:20:00,2026-02-28 19:06:00,attended,,yes,needs_practice
+AT0033,LES0048,S0009,2026-03-07 16:20:00,2026-03-07 17:04:00,attended,,yes,solid
+AT0034,LES0049,S0009,,,missed,family_schedule_conflict,no,n/a
+AT0035,LES0052,S0010,2026-02-21 16:23:00,2026-02-21 17:10:00,attended,,yes,excellent
+AT0036,LES0053,S0010,2026-02-28 19:03:00,2026-02-28 19:55:00,attended,,yes,n/a
+AT0037,LES0054,S0010,2026-03-07 18:23:00,2026-03-07 19:08:00,attended,,yes,solid
+AT0038,LES0055,S0010,,,missed,family_schedule_conflict,no,n/a
+AT0039,LES0058,S0011,2026-02-21 19:03:00,2026-02-21 19:51:00,attended,,no,n/a
+AT0040,LES0059,S0011,2026-02-28 19:16:00,2026-02-28 20:10:00,attended,,yes,n/a
+AT0041,LES0060,S0011,2026-03-07 19:33:00,2026-03-07 20:21:00,attended,,no,excellent
+AT0042,LES0061,S0011,,,missed,family_schedule_conflict,no,n/a
+AT0043,LES0064,S0012,2026-02-21 17:01:00,2026-02-21 17:49:00,attended,,no,needs_practice
+AT0044,LES0065,S0012,2026-02-28 16:02:00,2026-02-28 16:53:00,attended,,yes,needs_practice
+AT0045,LES0066,S0012,2026-03-07 19:00:00,2026-03-07 19:49:00,attended,,yes,needs_practice
+AT0046,LES0067,S0012,,,missed,family_schedule_conflict,no,n/a
+AT0047,LES0070,S0013,2026-02-21 16:17:00,2026-02-21 17:04:00,attended,,no,needs_practice
+AT0048,LES0071,S0013,2026-02-28 17:15:00,2026-02-28 18:08:00,attended,,no,solid
+AT0049,LES0072,S0013,2026-03-07 18:16:00,2026-03-07 19:06:00,rescheduled,,no,n/a
+AT0050,LES0073,S0013,2026-03-14 16:16:00,2026-03-14 17:04:00,rescheduled,,no,n/a
+AT0051,LES0076,S0014,2026-02-21 18:23:00,2026-02-21 19:10:00,attended,,yes,n/a
+AT0052,LES0077,S0014,2026-02-28 18:23:00,2026-02-28 19:06:00,attended,,no,excellent
+AT0053,LES0078,S0014,2026-03-07 16:00:00,2026-03-07 16:55:00,attended,,no,needs_practice
+AT0054,LES0079,S0014,2026-03-14 17:35:00,2026-03-14 18:21:00,attended,,yes,solid
+AT0055,LES0080,S0015,2026-02-21 17:38:00,2026-02-21 18:19:00,attended,,no,n/a
+AT0056,LES0081,S0015,,,missed,family_schedule_conflict,no,n/a
+AT0057,LES0083,S0016,2026-02-21 19:23:00,2026-02-21 20:06:00,attended,,yes,excellent
+AT0058,LES0084,S0016,,,missed,family_schedule_conflict,no,n/a
+AT0059,LES0086,S0017,2026-02-21 18:08:00,2026-02-21 18:55:00,attended,,yes,n/a
+AT0060,LES0087,S0017,2026-02-28 17:16:00,2026-02-28 18:04:00,attended,,no,solid
+AT0061,LES0088,S0017,2026-03-07 19:23:00,2026-03-07 20:04:00,attended,,yes,excellent
+AT0062,LES0089,S0017,2026-03-14 16:38:00,2026-03-14 17:23:00,attended,,no,excellent
+AT0063,LES0090,S0018,2026-02-21 16:03:00,2026-02-21 16:49:00,attended,,yes,needs_practice
+AT0064,LES0091,S0018,2026-02-28 17:03:00,2026-02-28 17:53:00,attended,,yes,solid
+AT0065,LES0092,S0018,2026-03-07 17:17:00,2026-03-07 18:06:00,attended,,no,n/a
+AT0066,LES0093,S0018,,,missed,family_schedule_conflict,no,n/a
+AT0067,LES0096,S0019,2026-02-21 17:31:00,2026-02-21 18:25:00,attended,,no,solid
+AT0068,LES0097,S0019,2026-02-28 19:35:00,2026-02-28 20:19:00,attended,,no,needs_practice
+AT0069,LES0098,S0019,2026-03-07 18:23:00,2026-03-07 19:04:00,attended,,no,excellent
+AT0070,LES0099,S0019,2026-03-14 16:08:00,2026-03-14 16:55:00,attended,,yes,needs_practice
+AT0071,LES0100,S0020,2026-02-21 18:33:00,2026-02-21 19:21:00,attended,,no,excellent
+AT0072,LES0101,S0020,2026-02-28 19:02:00,2026-02-28 19:55:00,attended,,yes,excellent
+AT0073,LES0102,S0020,2026-03-07 19:30:00,2026-03-07 20:21:00,attended,,yes,n/a
+AT0074,LES0103,S0020,,,missed,family_schedule_conflict,no,n/a
+AT0075,LES0106,S0021,2026-02-21 19:05:00,2026-02-21 19:49:00,attended,,yes,excellent
+AT0076,LES0107,S0021,2026-02-28 18:01:00,2026-02-28 18:55:00,attended,,no,needs_practice
+AT0077,LES0108,S0021,2026-03-07 17:03:00,2026-03-07 17:53:00,attended,,yes,solid
+AT0078,LES0109,S0021,,,missed,family_schedule_conflict,no,n/a
+AT0079,LES0112,S0022,2026-02-21 19:31:00,2026-02-21 20:19:00,attended,,yes,solid
+AT0080,LES0113,S0022,2026-02-28 19:03:00,2026-02-28 19:55:00,attended,,yes,solid
+AT0081,LES0114,S0022,2026-03-07 16:23:00,2026-03-07 17:08:00,rescheduled,,no,n/a
+AT0082,LES0115,S0022,2026-03-14 17:33:00,2026-03-14 18:23:00,rescheduled,,no,n/a
+AT0083,LES0118,S0023,2026-02-21 16:32:00,2026-02-21 17:21:00,attended,,yes,needs_practice
+AT0084,LES0119,S0023,,,missed,family_schedule_conflict,no,n/a
+AT0085,LES0121,S0024,2026-02-21 16:32:00,2026-02-21 17:23:00,attended,,yes,excellent
+AT0086,LES0122,S0024,,,missed,family_schedule_conflict,no,n/a
+AT0087,LES0124,S0025,2026-02-21 18:02:00,2026-02-21 18:53:00,attended,,no,excellent
+AT0088,LES0125,S0025,2026-02-28 19:08:00,2026-02-28 19:53:00,attended,,no,excellent
+AT0089,LES0126,S0025,2026-03-07 17:02:00,2026-03-07 17:51:00,attended,,no,needs_practice
+AT0090,LES0127,S0025,,,missed,family_schedule_conflict,no,n/a
+AT0091,LES0130,S0026,2026-02-21 18:05:00,2026-02-21 18:49:00,attended,,yes,n/a
+AT0092,LES0131,S0026,2026-02-28 19:08:00,2026-02-28 19:49:00,attended,,yes,excellent
+AT0093,LES0132,S0026,2026-03-07 19:33:00,2026-03-07 20:19:00,attended,,yes,n/a
+AT0094,LES0133,S0026,,,missed,family_schedule_conflict,no,n/a
+AT0095,LES0136,S0027,2026-02-21 19:32:00,2026-02-21 20:19:00,attended,,yes,excellent
+AT0096,LES0137,S0027,2026-02-28 17:32:00,2026-02-28 18:21:00,attended,,yes,excellent
+AT0097,LES0138,S0027,2026-03-07 19:15:00,2026-03-07 20:10:00,attended,,yes,solid
+AT0098,LES0139,S0027,,,missed,family_schedule_conflict,no,n/a
+AT0099,LES0142,S0028,2026-02-21 19:31:00,2026-02-21 20:19:00,attended,,yes,needs_practice
+AT0100,LES0143,S0028,2026-02-28 19:02:00,2026-02-28 19:53:00,attended,,yes,needs_practice
+AT0101,LES0144,S0028,2026-03-07 16:16:00,2026-03-07 17:04:00,attended,,yes,needs_practice
+AT0102,LES0145,S0028,2026-03-14 17:05:00,2026-03-14 17:49:00,attended,,yes,needs_practice
+AT0103,LES0146,S0029,2026-02-21 17:23:00,2026-02-21 18:04:00,attended,,yes,n/a
+AT0104,LES0147,S0029,2026-02-28 19:00:00,2026-02-28 19:51:00,attended,,yes,excellent
+AT0105,LES0148,S0029,2026-03-07 18:35:00,2026-03-07 19:23:00,attended,,yes,needs_practice
+AT0106,LES0149,S0029,,,missed,family_schedule_conflict,no,n/a
+AT0107,LES0152,S0030,2026-02-21 18:08:00,2026-02-21 18:53:00,attended,,yes,solid
+AT0108,LES0153,S0030,2026-02-28 19:01:00,2026-02-28 19:55:00,attended,,yes,solid
+AT0109,LES0154,S0030,2026-03-07 19:05:00,2026-03-07 19:55:00,attended,,yes,needs_practice
+AT0110,LES0155,S0030,,,missed,family_schedule_conflict,no,n/a
+AT0111,LES0158,S0031,2026-02-21 19:00:00,2026-02-21 19:55:00,attended,,yes,n/a
+AT0112,LES0159,S0031,2026-02-28 19:08:00,2026-02-28 19:55:00,attended,,yes,n/a
+AT0113,LES0160,S0031,2026-03-07 18:23:00,2026-03-07 19:06:00,attended,,yes,n/a
+AT0114,LES0161,S0031,,,missed,family_schedule_conflict,no,n/a
+AT0115,LES0164,S0032,2026-02-21 19:33:00,2026-02-21 20:23:00,attended,,yes,n/a
+AT0116,LES0165,S0032,2026-02-28 16:15:00,2026-02-28 17:10:00,attended,,yes,n/a
+AT0117,LES0166,S0032,2026-03-07 17:03:00,2026-03-07 17:51:00,attended,,yes,n/a
+AT0118,LES0167,S0032,2026-03-14 17:17:00,2026-03-14 18:10:00,attended,,yes,n/a
+AT0119,LES0168,S0033,2026-02-21 16:23:00,2026-02-21 17:04:00,attended,,yes,needs_practice
+AT0120,LES0169,S0033,2026-02-28 16:18:00,2026-02-28 17:04:00,attended,,yes,excellent
+AT0121,LES0170,S0033,2026-03-07 19:23:00,2026-03-07 20:06:00,attended,,yes,needs_practice
+AT0122,LES0171,S0033,,,missed,family_schedule_conflict,no,n/a
+AT0123,LES0174,S0034,2026-02-21 18:20:00,2026-02-21 19:08:00,attended,,yes,solid
+AT0124,LES0175,S0034,2026-02-28 18:31:00,2026-02-28 19:19:00,attended,,yes,excellent
+AT0125,LES0176,S0034,2026-03-07 18:01:00,2026-03-07 18:51:00,attended,,yes,needs_practice
+AT0126,LES0177,S0034,,,missed,family_schedule_conflict,no,n/a
+AT0127,LES0180,S0035,2026-02-21 17:23:00,2026-02-21 18:10:00,attended,,no,needs_practice
+AT0128,LES0181,S0035,2026-02-28 17:05:00,2026-02-28 17:49:00,attended,,yes,excellent
+AT0129,LES0182,S0035,2026-03-07 17:03:00,2026-03-07 17:51:00,attended,,yes,n/a
+AT0130,LES0183,S0035,2026-03-14 18:16:00,2026-03-14 19:08:00,attended,,yes,n/a
+AT0131,LES0184,S0036,2026-02-21 19:20:00,2026-02-21 20:10:00,attended,,yes,needs_practice
+AT0132,LES0185,S0036,2026-02-28 19:35:00,2026-02-28 20:23:00,attended,,yes,solid
+AT0133,LES0186,S0036,2026-03-07 17:03:00,2026-03-07 17:51:00,attended,,yes,excellent
+AT0134,LES0187,S0036,,,missed,family_schedule_conflict,no,n/a
+AT0135,LES0190,S0037,2026-02-21 17:33:00,2026-02-21 18:21:00,attended,,yes,needs_practice
+AT0136,LES0191,S0037,2026-02-28 16:05:00,2026-02-28 16:49:00,attended,,yes,solid
+AT0137,LES0192,S0037,2026-03-07 18:32:00,2026-03-07 19:19:00,attended,,no,n/a
+AT0138,LES0193,S0037,2026-03-14 16:08:00,2026-03-14 16:53:00,attended,,yes,solid
+AT0139,LES0194,S0038,2026-02-21 19:02:00,2026-02-21 19:51:00,attended,,yes,excellent
+AT0140,LES0195,S0038,2026-02-28 17:23:00,2026-02-28 18:10:00,attended,,yes,needs_practice
+AT0141,LES0196,S0038,2026-03-07 19:31:00,2026-03-07 20:19:00,attended,,yes,solid
+AT0142,LES0197,S0038,,,missed,family_schedule_conflict,no,n/a
+AT0143,LES0200,S0039,2026-02-21 16:31:00,2026-02-21 17:19:00,attended,,no,n/a
+AT0144,LES0201,S0039,2026-02-28 16:01:00,2026-02-28 16:53:00,attended,,no,needs_practice
+AT0145,LES0202,S0039,2026-03-07 19:30:00,2026-03-07 20:23:00,attended,,yes,solid
+AT0146,LES0203,S0039,,,missed,family_schedule_conflict,no,n/a
+AT0147,LES0206,S0040,2026-02-21 17:35:00,2026-02-21 18:19:00,attended,,yes,n/a
+AT0148,LES0207,S0040,2026-02-28 16:17:00,2026-02-28 17:06:00,attended,,yes,excellent
+AT0149,LES0208,S0040,2026-03-07 17:20:00,2026-03-07 18:08:00,attended,,no,n/a
+AT0150,LES0209,S0040,,,missed,family_schedule_conflict,no,n/a
+AT0151,LES0212,S0041,2026-02-21 18:32:00,2026-02-21 19:19:00,attended,,no,n/a
+AT0152,LES0213,S0041,2026-02-28 17:08:00,2026-02-28 17:55:00,attended,,yes,solid
+AT0153,LES0214,S0041,2026-03-07 16:33:00,2026-03-07 17:23:00,attended,,yes,n/a
+AT0154,LES0215,S0041,,,missed,family_schedule_conflict,no,n/a
+AT0155,LES0218,S0042,2026-02-21 18:32:00,2026-02-21 19:25:00,attended,,yes,solid
+AT0156,LES0219,S0042,2026-02-28 17:16:00,2026-02-28 18:10:00,attended,,no,solid
+AT0157,LES0220,S0042,2026-03-07 16:03:00,2026-03-07 16:51:00,attended,,yes,needs_practice
+AT0158,LES0221,S0042,,,missed,family_schedule_conflict,no,n/a
+AT0159,LES0224,S0043,2026-02-21 17:18:00,2026-02-21 18:06:00,attended,,yes,excellent
+AT0160,LES0225,S0043,2026-02-28 17:30:00,2026-02-28 18:21:00,attended,,yes,needs_practice
+AT0161,LES0226,S0043,2026-03-07 16:38:00,2026-03-07 17:23:00,attended,,no,excellent
+AT0162,LES0227,S0043,,,missed,family_schedule_conflict,no,n/a
+AT0163,LES0230,S0044,2026-02-21 19:16:00,2026-02-21 20:04:00,attended,,yes,excellent
+AT0164,LES0231,S0044,2026-02-28 18:31:00,2026-02-28 19:25:00,attended,,yes,needs_practice
+AT0165,LES0232,S0044,2026-03-07 18:02:00,2026-03-07 18:49:00,attended,,yes,solid
+AT0166,LES0233,S0044,,,missed,family_schedule_conflict,no,n/a
+AT0167,LES0236,S0045,2026-02-21 16:16:00,2026-02-21 17:10:00,attended,,yes,needs_practice
+AT0168,LES0237,S0045,2026-02-28 16:08:00,2026-02-28 16:51:00,attended,,no,excellent
+AT0169,LES0238,S0045,2026-03-07 19:17:00,2026-03-07 20:04:00,attended,,yes,excellent
+AT0170,LES0239,S0045,,,missed,family_schedule_conflict,no,n/a
+AT0171,LES0242,S0046,2026-02-21 16:33:00,2026-02-21 17:21:00,attended,,yes,needs_practice
+AT0172,LES0243,S0046,2026-02-28 19:38:00,2026-02-28 20:19:00,attended,,yes,excellent
+AT0173,LES0244,S0046,2026-03-07 18:01:00,2026-03-07 18:51:00,attended,,yes,excellent
+AT0174,LES0245,S0046,,,missed,family_schedule_conflict,no,n/a
+AT0175,LES0248,S0047,2026-02-21 17:33:00,2026-02-21 18:25:00,attended,,yes,excellent
+AT0176,LES0249,S0047,2026-02-28 18:02:00,2026-02-28 18:53:00,attended,,yes,needs_practice
+AT0177,LES0250,S0047,2026-03-07 18:08:00,2026-03-07 18:55:00,attended,,yes,solid
+AT0178,LES0251,S0047,,,missed,family_schedule_conflict,no,n/a
+AT0179,LES0254,S0048,2026-02-21 17:32:00,2026-02-21 18:25:00,attended,,no,solid
+AT0180,LES0255,S0048,,,missed,family_schedule_conflict,no,n/a
+AT0181,LES0257,S0049,2026-02-21 17:15:00,2026-02-21 18:06:00,attended,,yes,solid
+AT0182,LES0258,S0049,2026-02-28 17:05:00,2026-02-28 17:51:00,attended,,no,needs_practice
+AT0183,LES0259,S0049,2026-03-07 18:15:00,2026-03-07 19:10:00,attended,,yes,needs_practice
+AT0184,LES0260,S0049,,,missed,family_schedule_conflict,no,n/a
+AT0185,LES0263,S0050,2026-02-21 18:30:00,2026-02-21 19:23:00,attended,,no,needs_practice
+AT0186,LES0264,S0050,2026-02-28 19:31:00,2026-02-28 20:19:00,attended,,yes,needs_practice
+AT0187,LES0265,S0050,2026-03-07 16:30:00,2026-03-07 17:23:00,rescheduled,,no,n/a
+AT0188,LES0266,S0050,2026-03-14 18:38:00,2026-03-14 19:19:00,rescheduled,,no,n/a
+AT0189,LES0269,S0051,2026-02-21 19:05:00,2026-02-21 19:53:00,attended,,yes,solid
+AT0190,LES0270,S0051,2026-02-28 18:01:00,2026-02-28 18:49:00,attended,,no,solid
+AT0191,LES0271,S0051,2026-03-07 17:18:00,2026-03-07 18:10:00,attended,,yes,solid
+AT0192,LES0272,S0051,,,missed,family_schedule_conflict,no,n/a
+AT0193,LES0275,S0052,2026-02-21 16:32:00,2026-02-21 17:25:00,attended,,no,solid
+AT0194,LES0276,S0052,,,missed,family_schedule_conflict,no,n/a
+AT0195,LES0278,S0053,2026-02-21 16:15:00,2026-02-21 17:04:00,attended,,yes,solid
+AT0196,LES0279,S0053,2026-02-28 17:02:00,2026-02-28 17:51:00,attended,,yes,needs_practice
+AT0197,LES0280,S0053,2026-03-07 17:31:00,2026-03-07 18:19:00,attended,,yes,needs_practice
+AT0198,LES0281,S0053,,,missed,family_schedule_conflict,no,n/a
+AT0199,LES0284,S0054,2026-02-21 17:02:00,2026-02-21 17:49:00,attended,,yes,excellent
+AT0200,LES0285,S0054,2026-02-28 18:32:00,2026-02-28 19:21:00,attended,,yes,solid
+AT0201,LES0286,S0054,2026-03-07 18:23:00,2026-03-07 19:04:00,attended,,yes,solid
+AT0202,LES0287,S0054,,,missed,family_schedule_conflict,no,n/a
+AT0203,LES0290,S0055,2026-02-21 17:33:00,2026-02-21 18:19:00,attended,,no,needs_practice
+AT0204,LES0291,S0055,2026-02-28 19:01:00,2026-02-28 19:55:00,attended,,yes,solid
+AT0205,LES0292,S0055,2026-03-07 18:16:00,2026-03-07 19:10:00,attended,,yes,solid
+AT0206,LES0293,S0055,,,missed,family_schedule_conflict,no,n/a
+AT0207,LES0296,S0056,2026-02-21 18:35:00,2026-02-21 19:23:00,attended,,no,excellent
+AT0208,LES0297,S0056,2026-02-28 19:01:00,2026-02-28 19:49:00,attended,,no,excellent
+AT0209,LES0298,S0056,2026-03-07 17:38:00,2026-03-07 18:19:00,attended,,yes,n/a
+AT0210,LES0299,S0056,2026-03-14 16:16:00,2026-03-14 17:04:00,attended,,yes,solid
+AT0211,LES0300,S0057,2026-02-21 16:00:00,2026-02-21 16:51:00,attended,,yes,solid
+AT0212,LES0301,S0057,2026-02-28 16:30:00,2026-02-28 17:23:00,attended,,yes,n/a
+AT0213,LES0302,S0057,2026-03-07 16:35:00,2026-03-07 17:19:00,attended,,yes,n/a
+AT0214,LES0303,S0057,,,missed,family_schedule_conflict,no,n/a
+AT0215,LES0306,S0058,2026-02-21 19:38:00,2026-02-21 20:19:00,attended,,yes,excellent
+AT0216,LES0307,S0058,2026-02-28 19:30:00,2026-02-28 20:19:00,attended,,yes,needs_practice
+AT0217,LES0308,S0058,2026-03-07 18:35:00,2026-03-07 19:25:00,attended,,yes,excellent
+AT0218,LES0309,S0058,,,missed,family_schedule_conflict,no,n/a
+AT0219,LES0312,S0059,2026-02-21 16:18:00,2026-02-21 17:10:00,attended,,no,n/a
+AT0220,LES0313,S0059,2026-02-28 17:35:00,2026-02-28 18:25:00,attended,,yes,n/a
+AT0221,LES0314,S0059,2026-03-07 19:20:00,2026-03-07 20:06:00,attended,,yes,excellent
+AT0222,LES0315,S0059,,,missed,family_schedule_conflict,no,n/a
+AT0223,LES0318,S0060,2026-02-21 18:00:00,2026-02-21 18:51:00,attended,,yes,n/a
+AT0224,LES0319,S0060,2026-02-28 18:31:00,2026-02-28 19:23:00,attended,,yes,excellent
+AT0225,LES0320,S0060,2026-03-07 17:30:00,2026-03-07 18:23:00,attended,,yes,solid
+AT0226,LES0321,S0060,,,missed,family_schedule_conflict,no,n/a
+AT0227,LES0324,S0061,2026-02-21 17:35:00,2026-02-21 18:25:00,attended,,yes,n/a
+AT0228,LES0325,S0061,2026-02-28 16:38:00,2026-02-28 17:21:00,attended,,no,needs_practice
+AT0229,LES0326,S0061,2026-03-07 18:05:00,2026-03-07 18:53:00,attended,,yes,excellent
+AT0230,LES0327,S0061,,,missed,family_schedule_conflict,no,n/a
+AT0231,LES0330,S0062,2026-02-21 17:30:00,2026-02-21 18:25:00,attended,,no,needs_practice
+AT0232,LES0331,S0062,,,missed,family_schedule_conflict,no,n/a
+AT0233,LES0333,S0063,2026-02-21 18:20:00,2026-02-21 19:06:00,attended,,yes,excellent
+AT0234,LES0334,S0063,2026-02-28 16:15:00,2026-02-28 17:06:00,attended,,yes,n/a
+AT0235,LES0335,S0063,2026-03-07 16:05:00,2026-03-07 16:51:00,rescheduled,,no,n/a
+AT0236,LES0336,S0063,2026-03-14 18:38:00,2026-03-14 19:21:00,rescheduled,,no,n/a
+AT0237,LES0339,S0064,2026-02-21 19:23:00,2026-02-21 20:04:00,attended,,yes,n/a
+AT0238,LES0340,S0064,2026-02-28 19:05:00,2026-02-28 19:51:00,attended,,yes,needs_practice
+AT0239,LES0341,S0064,2026-03-07 18:31:00,2026-03-07 19:25:00,rescheduled,,no,n/a
+AT0240,LES0342,S0064,2026-03-14 17:18:00,2026-03-14 18:06:00,rescheduled,,no,n/a
+AT0241,LES0345,S0065,2026-02-21 16:16:00,2026-02-21 17:06:00,attended,,no,n/a
+AT0242,LES0346,S0065,2026-02-28 18:35:00,2026-02-28 19:23:00,attended,,yes,solid
+AT0243,LES0347,S0065,2026-03-07 17:02:00,2026-03-07 17:49:00,attended,,yes,solid
+AT0244,LES0348,S0065,2026-03-14 17:31:00,2026-03-14 18:19:00,attended,,yes,excellent
+AT0245,LES0349,S0066,2026-02-21 19:03:00,2026-02-21 19:49:00,attended,,no,solid
+AT0246,LES0350,S0066,2026-02-28 18:08:00,2026-02-28 18:49:00,attended,,yes,solid
+AT0247,LES0351,S0066,2026-03-07 18:02:00,2026-03-07 18:49:00,attended,,no,n/a
+AT0248,LES0352,S0066,,,missed,family_schedule_conflict,no,n/a
+AT0249,LES0355,S0067,2026-02-21 19:23:00,2026-02-21 20:08:00,attended,,yes,needs_practice
+AT0250,LES0356,S0067,,,missed,family_schedule_conflict,no,n/a
+AT0251,LES0358,S0068,2026-02-21 19:15:00,2026-02-21 20:04:00,attended,,yes,needs_practice
+AT0252,LES0359,S0068,2026-02-28 19:08:00,2026-02-28 19:49:00,attended,,yes,n/a
+AT0253,LES0360,S0068,2026-03-07 18:17:00,2026-03-07 19:04:00,attended,,no,n/a
+AT0254,LES0361,S0068,,,missed,family_schedule_conflict,no,n/a
+AT0255,LES0364,S0069,2026-02-21 16:32:00,2026-02-21 17:19:00,attended,,yes,solid
+AT0256,LES0365,S0069,2026-02-28 16:33:00,2026-02-28 17:25:00,attended,,no,excellent
+AT0257,LES0366,S0069,2026-03-07 19:30:00,2026-03-07 20:23:00,attended,,yes,n/a
+AT0258,LES0367,S0069,,,missed,family_schedule_conflict,no,n/a

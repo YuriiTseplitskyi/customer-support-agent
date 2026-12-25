@@ -1,2 +1,1 @@
-"""Agent packages for the Sweet Attention workspace."""
-
+"""The support agent, the analysis agent and what they share."""
